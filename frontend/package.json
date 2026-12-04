@@ -1,6 +1,7 @@
 {
   "name": "@skimcp/frontend",
   "version": "0.1.0",
+  "description": "SkiMCP React web dashboard for MCP manifest auditing, permission diffing, and trust directory exploration.",
   "private": true,
   "scripts": {
     "dev": "vite",
