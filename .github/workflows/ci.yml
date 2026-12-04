@@ -25,5 +25,8 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Check Zero-Emoji Policy
+        run: python3 scripts/check-emojis.py .
+
       - name: Build
         run: npm run build
