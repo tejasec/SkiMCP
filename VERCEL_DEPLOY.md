@@ -76,7 +76,7 @@ npm run deploy:vercel -- --prod
           (0ms server execution)                                   │
                                                                    ▼
                                                           backend/src/app.ts
-                                                      (11 Security Detection Rules)
+                                                      (12 Security Detection Rules)
 ```
 
 1. **Frontend**: Vite compiles React components into `frontend/dist`. Vercel's global CDN caches and serves these assets at the edge with gzip/brotli compression.
