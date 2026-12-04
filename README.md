@@ -1,10 +1,14 @@
+---
+id: 10af956c-f812-4509-9d58-fe1bd39c50a4
+title: README
+tags: []
+pinned: false
+created: 2026-12-04T01:49:42.032757387+00:00
+modified: 2026-12-04T01:50:01.149890869+00:00
+---
 # SkiMCP
 
-[![CI](https://github.com/tejasec/SkiMCP/actions/workflows/ci.yml/badge.svg)](https://github.com/tejasec/SkiMCP/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![TypeScript](https://img.shields.io/badge/typescript-strict-blue.svg)](https://www.typescriptlang.org/)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org/)
-[![Analysis](https://img.shields.io/badge/analysis-deterministic%20%7C%20zero%20LLM%20calls-blue)](#architecture--security-controls)
+[![CI](https://github.com/tejasec/SkiMCP/actions/workflows/ci.yml/badge.svg)](https://github.com/tejasec/SkiMCP/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![TypeScript](https://img.shields.io/badge/typescript-strict-blue.svg)](https://www.typescriptlang.org/) [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org/) [![Analysis](https://img.shields.io/badge/analysis-deterministic%20%7C%20zero%20LLM%20calls-blue)](#architecture--security-controls)
 
 **Deterministic security scanner, permission-drift detector, and manifest hardener for Model Context Protocol (MCP) tool servers.**
 
@@ -14,7 +18,7 @@ SkiMCP audits MCP tool manifests, host configuration files, and live endpoints b
 
 [Why SkiMCP](#why-skimcp) · [Capabilities](#capabilities) · [Quick Start](#quick-start) · [Detection & Scoring](#detection-rules--scoring) · [Architecture](#architecture--security-controls) · [CLI Reference](#cli-reference) · [REST API](#rest-api) · [Limitations](#limitations)
 
-![SkiMCP web scanner overview showing live URL and manifest auditing, client config locator, and canary controls](docs/screenshots/01-scanner-overview.png)
+![SkiMCP web scanner overview showing live URL and manifest auditing, client config locator, and canary controls|size=small](docs/screenshots/01-scanner-overview.png)
 
 ---
 
@@ -39,7 +43,7 @@ Because that metadata shapes model reasoning before any server code executes, th
 - **Structural permission diffing:** Compares baseline (`v1`) and target (`v2`) manifests to flag added or removed tools, description modifications, schema relaxations (such as `additionalProperties: false -> true`), and net risk-score deltas.
 - **Automated manifest hardening:** Generates a sanitized, least-privilege manifest by stripping directive XML tags, imperative injection phrases, and zero-width/BiDi Unicode; setting `additionalProperties: false`; applying `^[a-zA-Z0-9_\-\./]+$` validation patterns to unconstrained path parameters; and enforcing `required` fields on destructive tools.
 - **Opt-in runtime canary probes:** Dispatches inert `tools/call` requests (`arguments: {}`, 3s timeout, up to 5 tools) to live HTTP endpoints to catch raw shell interpreter leaks, HTTP 500 crashes, or oversized (`> 50 KB`) responses.
-- **Curated Trust Directory and portable reporting:** Ships a build-time harvested catalog of 34 pre-audited MCP servers across 6 categories (`20` Verified Safe, `4` Caution, `10` Avoid / High Risk; `20/100` average score), alongside Markdown/JSON exports, Shields.io badges, an `/embed` widget, and local browser scan history (`localStorage`, up to 50 scans).
+- **Curated Trust Directory and portable reporting:** Ships a build-time harvested catalog of 34 pre-audited MCP servers across 6 categories (`24` Verified Safe, `6` Caution, `4` Avoid / High Risk; `15/100` average score), alongside Markdown/JSON exports, Shields.io badges, an `/embed` widget, and local browser scan history (`localStorage`, up to 50 scans).
 
 ---
 
@@ -53,15 +57,7 @@ Open [skimcp.vercel.app](https://skimcp.vercel.app/) to scan URLs or pasted mani
 2. **Permission Diff (v1 vs v2):** Compare two manifest versions side by side to review added/removed tools, schema escalations, and risk-score deltas.
 3. **Curated Trust Directory:** Search and filter 34 pre-audited MCP servers by category or trust rating and load any entry directly into the scanner.
 
-<details>
-<summary>Additional Web UI and mobile screenshots</summary>
-
-| | |
-|---|---|
-| ![Manifest input tab with safe reference, active exploit, and client format presets](docs/screenshots/02-manifest-input.png) | ![Agent Permission Diff two-pane comparison with Rug-Pull Escalation preset](docs/screenshots/03-permission-diff.png) |
-| ![Curated MCP Trust Directory showing 34 audited servers and category filters](docs/screenshots/04-trust-directory.png) | ![Mobile responsive viewport running the SkiMCP scanner](docs/screenshots/05-mobile-scanner.jpg) |
-
-</details>
+<details class="editor-details"><summary>Additional Web UI and mobile screenshots</summary><div data-type="detailsContent"><table style="min-width: 50px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><th colspan="1" rowspan="1"><p></p></th><th colspan="1" rowspan="1"><p></p></th></tr><tr><td colspan="1" rowspan="1"><p><img class="editor-image" crossorigin="anonymous" src="docs/screenshots/02-manifest-input.png" alt="Manifest input tab with safe reference, active exploit, and client format presets" data-size="full"></p></td><td colspan="1" rowspan="1"><p><img class="editor-image" crossorigin="anonymous" src="docs/screenshots/03-permission-diff.png" alt="Agent Permission Diff two-pane comparison with Rug-Pull Escalation preset" data-size="full"></p></td></tr><tr><td colspan="1" rowspan="1"><p><img class="editor-image" crossorigin="anonymous" src="docs/screenshots/04-trust-directory.png" alt="Curated MCP Trust Directory showing 34 audited servers and category filters" data-size="full"></p></td><td colspan="1" rowspan="1"><p><img class="editor-image" crossorigin="anonymous" src="docs/screenshots/05-mobile-scanner.jpg" alt="Mobile responsive viewport running the SkiMCP scanner" data-size="full"></p></td></tr></tbody></table></div></details>
 
 ### CLI (`skimcp`)
 
@@ -135,7 +131,7 @@ jobs:
           baseline_path: ./baseline_manifest.json
 ```
 
-> **Note:** `dist/` is gitignored in this repository. When referencing `tejasec/SkiMCP@main` directly in an external workflow, ensure the target ref contains built CLI output or invoke `npx skimcp` after `actions/setup-node`.
+> **Note:** `action.yml` automatically builds the local workspace CLI when `dist/` is absent, or you can invoke `npx skimcp` directly after `actions/setup-node`.
 
 ---
 
@@ -150,7 +146,7 @@ riskScore = min(100, sum(finding weights))
 ```
 
 | Score Range | Overall Risk |
-|---|---|
+| --- | --- |
 | `0 - 19` | `low` |
 | `20 - 49` | `medium` |
 | `50 - 79` | `high` |
@@ -163,7 +159,7 @@ In the web report, findings are organized into **7 clickable Permission Categori
 All rules live in [`backend/src/scanner/_rules/`](backend/src/scanner/_rules/) and run in priority order against each tool (plus opt-in resource/prompt checks):
 
 | Rule ID | Severity | Category | Detection Scope |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `advisory-match` | Critical / High / Medium / Low | Advisories & Blocklist | Matches tool names, regex signatures, or SHA-256 fingerprints in `backend/src/data/advisories.json` |
 | `prompt-injection` | Critical | Prompt & AI Integrity | Detects fake XML directive tags (`<IMPORTANT>`, `<SYSTEM>`, `<ADMIN>`, `<HIDDEN>`, etc.), imperative overrides, exfiltration instructions, and concealment phrasing |
 | `obfuscation-detected` | Critical / High | Prompt & AI Integrity | Flags zero-width Unicode (`U+200B-U+200F`, `U+FEFF`, `U+2060`), BiDi overrides (`U+202A-U+202E`, `U+2066-U+2069`), and Base64 payloads (Critical when decoded text contains commands or directives) |
@@ -197,7 +193,7 @@ flowchart LR
 
   subgraph Engine["Core Scanner Engine (backend/src/scanner/)"]
     Parse["_parser.ts (JSON / YAML / JSONL / mcpServers)"]
-    Net["_ssrf.ts + _urlFetcher.ts + _canary.ts"]
+    Net["_ssrf.ts + _pinnedHttp.ts + _urlFetcher.ts + _canary.ts"]
     FP["_fingerprint.ts (Canonical SHA-256)"]
     Rules["_ruleEngine.ts -> 11 Rule Modules (12 ruleIds)"]
     Score["_scorer.ts -> _diff.ts / _sanitizer.ts"]
@@ -232,71 +228,34 @@ flowchart LR
 
 - **Backend & CLI:** TypeScript (strict), Node.js `>= 20`, Express 4, `yaml`
 - **Frontend:** React 18, Vite 5, TypeScript (strict), `lucide-react`
-- **Deployment & Automation:** Docker (Node 20 Alpine), Vercel serverless adapter (`api/index.ts` + `vercel.json`), composite GitHub Action (`action.yml`)
+- **Deployment & Automation:** Docker (Node 20 Alpine), Fly.io (`fly.toml`), Vercel (`api/index.ts` + `vercel.json`), composite GitHub Action (`action.yml`)
 
 ### Security & Privacy Design
 
-- **Fail-closed SSRF protection (`_ssrf.ts`, `_urlFetcher.ts`):** Allows only `http:` and `https:` URLs; blocks `localhost`, `*.localhost`, `local`, and `*.local`; rejects private, loopback, CGNAT, link-local, and multicast IPv4 (`127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16`, `100.64.0.0/10`, etc.) and IPv6 (`::1`, `fc00::/7`, `fe80::/10`, `::ffff:*`); performs pre-connection DNS resolution (`dns.lookup(..., { all: true })`) to block DNS rebinding; enforces a `10s` timeout, `1 MB` response cap, and up to `3` validated redirect hops.
+- **Fail-closed DNS-pinned SSRF protection (`_ssrf.ts`, `_pinnedHttp.ts`, `_urlFetcher.ts`):** Allows only `http:` and `https:` URLs; blocks `localhost`, `*.localhost`, `local`, and `*.local`; rejects private, loopback, CGNAT, link-local, and multicast IPv4 (`127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16`, `100.64.0.0/10`, etc.) and IPv6 (`::1`, `fc00::/7`, `fe80::/10`, `::ffff:*`); resolves DNS (`dns.lookup(..., { all: true })`) and pins the validated IP on the outbound socket to prevent DNS rebinding; enforces a `10s` timeout, `1 MB` response cap, rate limiting, and up to `3` validated redirect hops.
 - **Zero server-side data retention:** Uploaded manifests, URLs, and scan reports are processed strictly in memory with a `1 MB` JSON body limit (`express.json({ limit: '1mb' })`) and no database or telemetry. Browser history stays local in `localStorage` (`skimcp_scan_history_v1`, max 50 items), and `/embed` encodes compact summary metrics directly in URL parameters.
 - **Non-root container:** Production Docker builds run under the unprivileged `node` user.
 
-<details>
-<summary>Repository layout</summary>
-
-```text
-skimcp/
-├── action.yml                      # Composite GitHub Action (5 inputs)
-├── api/index.ts                    # Vercel serverless entrypoint wrapping Express app
-├── Dockerfile                      # Multi-stage Node 20 Alpine build (non-root user, port 8080)
-├── package.json                    # npm workspaces root ("backend", "frontend")
-├── vercel.json                     # Vercel build & SPA/API routing config
-├── VERCEL_DEPLOY.md                # Vercel deployment & verification guide
-├── scripts/
-│   ├── check-emojis.py             # Zero-emoji lint check across source & docs
-│   └── harvest-directory.ts        # Pre-audits 34 seed servers into trust-directory.json
-├── docs/screenshots/               # Web UI & mobile screenshots
-├── .github/workflows/
-│   ├── ci.yml                      # Push/PR CI: typecheck, test, build
-│   ├── mcp-security.yml            # Example manifest audit workflow
-│   └── publish.yml                 # Tag-triggered npm publish with provenance
-├── backend/
-│   ├── src/
-│   │   ├── app.ts                  # Express app (1MB JSON cap, API + SPA static serving)
-│   │   ├── server.ts               # HTTP server with graceful shutdown
-│   │   ├── cli.ts                  # Standalone CLI (scan, diff, harden, version)
-│   │   ├── index.ts                # Public API exports & CLI bin entrypoint
-│   │   ├── config/env.ts           # PORT, NODE_ENV, FRONTEND_DIST config
-│   │   ├── api/                    # Express route handlers (health, scan, scan-url, diff, harden)
-│   │   ├── data/                   # advisories.json & trust-directory.json
-│   │   └── scanner/                # Core deterministic engine (_parser, _fingerprint, _ruleEngine, _scorer, _diff, _sanitizer, _ssrf, _urlFetcher, _canary, _rules/)
-│   └── test/                       # 12 test files (69 tests across 18 suites) + fixtures/
-└── frontend/
-    └── src/
-        ├── App.tsx                 # Main SPA shell (Scanner, Permission Diff, Trust Directory, /embed)
-        ├── components/             # ManifestInput, InputGuidanceDrawer, InteractiveHeroCopy, ScanReport, RiskGauge, PermissionDiff, TrustDirectory, ScanHistory, EmbedWidget, Icon
-        ├── data/                   # heroTokens.ts, mcpClients.ts (29 clients), trust-directory.json, advisories.json
-        └── lib/                    # api.ts, exportReport.ts, history.ts
-```
-
-</details>
+<details class="editor-details"><summary>Repository layout</summary><div data-type="detailsContent"><pre data-language="text"><code class="language-text">skimcp/&#10;├── action.yml                      # Composite GitHub Action (5 inputs)&#10;├── api/index.ts                    # Vercel serverless entrypoint wrapping Express app&#10;├── Dockerfile                      # Multi-stage Node 20 Alpine build (non-root user, port 8080)&#10;├── fly.toml                        # Fly.io persistent API deployment configuration&#10;├── package.json                    # npm workspaces root ("backend", "frontend")&#10;├── vercel.json                     # Vercel build &amp; SPA/API routing config&#10;├── VERCEL_DEPLOY.md                # Vercel deployment &amp; verification guide&#10;├── scripts/&#10;│   ├── check-emojis.py             # Zero-emoji lint check across source &amp; docs&#10;│   ├── e2e-browser.mjs             # Playwright end-to-end UI verification script&#10;│   └── harvest-directory.ts        # Pre-audits 34 seed servers into trust-directory.json&#10;├── docs/screenshots/               # Web UI &amp; mobile screenshots&#10;├── .github/workflows/&#10;│   ├── ci.yml                      # Push/PR CI: typecheck, test, emoji check, build&#10;│   ├── mcp-security.yml            # Manifest audit workflow&#10;│   └── publish.yml                 # Tag-triggered npm publish with provenance&#10;├── backend/&#10;│   ├── src/&#10;│   │   ├── app.ts                  # Express app (1MB JSON cap, CORS, logging, API + SPA serving)&#10;│   │   ├── server.ts               # HTTP server with graceful shutdown&#10;│   │   ├── cli.ts                  # Standalone CLI (scan, diff, harden, version)&#10;│   │   ├── index.ts                # Public API exports &amp; CLI bin entrypoint&#10;│   │   ├── config/env.ts           # PORT, STATELESS, CORS, rate limit &amp; DB config&#10;│   │   ├── middleware/             # requestContext.ts (X-Request-Id, CORS) &amp; rateLimit.ts&#10;│   │   ├── api/                    # Express route handlers (health, ready, scan, scan-url, diff, harden)&#10;│   │   ├── data/                   # advisories.json&#10;│   │   └── scanner/                # Core deterministic engine (_parser, _fingerprint, _ruleEngine, _scorer, _diff, _sanitizer, _ssrf, _pinnedHttp, _urlFetcher, _canary, _rules/)&#10;│   └── test/                       # 14 test files (77 tests across 20 suites) + fixtures/&#10;└── frontend/&#10;    └── src/&#10;        ├── App.tsx                 # Main SPA shell (Scanner, Permission Diff, Trust Directory, /embed)&#10;        ├── components/             # ManifestInput, InputGuidanceDrawer, InteractiveHeroCopy, ScanReport, RiskGauge, PermissionDiff, TrustDirectory, ScanHistory, EmbedWidget, Icon&#10;        ├── data/                   # heroTokens.ts, mcpClients.ts (29 clients), trust-directory.json&#10;        └── lib/                    # api.ts, exportReport.ts, history.ts</code></pre></div></details>
 
 ---
 
 ## CLI Reference
 
 | Command | Purpose | Exit Codes |
-|---|---|---|
+| --- | --- | --- |
 | `scan <path-or-url>` | Audit a local manifest/config file or HTTP(S) URL | `0` pass, `1` `--fail-on` threshold met, `2` error |
 | `diff <baseline> <target>` | Compare `v1` vs `v2` manifests for permission drift | `0` pass, `1` `escalated` with `--fail-on` set, `2` error |
 | `harden <path>` | Strip injection patterns and tighten schema constraints | `0` success, `2` error |
 | `version` | Print CLI version (`SkiMCP v0.1.0`) | `0` |
 
 | Option | Description |
-|---|---|
+| --- | --- |
 | `--fail-on=<level>` | Exit `1` on `scan` when findings reach `critical`, `high`, `medium`, or `low`; on `diff`, any `--fail-on` value exits `1` when `status === 'escalated'` |
 | `--format=<format>` | Output format: `table` (default) or `json`; `scan` also supports `markdown` |
 | `--output=<path>` | Write output to a file instead of `stdout` (`scan` and `harden`) |
 | `--include-prompts` | Opt in to auditing MCP `resources` and `prompts` on `scan` |
+| `--ephemeral` | Force stateless, offline-safe local mode (zero persistence/telemetry) |
 | `--help`, `-h` | Display CLI usage information |
 
 ---
@@ -306,8 +265,9 @@ skimcp/
 Base path: `/api` (all JSON endpoints enforce a `1 MB` payload cap):
 
 | Method & Path | Request Body | Response / Error Codes |
-|---|---|---|
-| `GET /api/health` | None | `200 { ok: true, service: "skimcp", timestamp }` |
+| --- | --- | --- |
+| `GET /api/health` | None | `200 { ok: true, service: "skimcp", version, mode, timestamp }` |
+| `GET /api/ready` | None | `200 { ready: true, mode, checks }` (or `503` if persistent mode lacks DB/Redis) |
 | `POST /api/scan` | `{ manifest, options?: { scanResourcesAndPrompts?: boolean } }`, `{ text, options? }`, or a bare JSON manifest/`mcpServers` object (pass YAML or JSONL strings via `manifest` or `text`) | `200 ScanReport` \| `400 { error: "invalid_request" \| "invalid_manifest", message }` |
 | `POST /api/scan-url` | `{ url: string, options?: { scanResourcesAndPrompts?: boolean, runCanaryProbes?: boolean } }` | `200 ScanReport` (includes `canaryObservations` when enabled) \| `400 { error: "ssrf_blocked" \| "invalid_manifest" \| "fetch_failed" \| "invalid_request", message }` |
 | `POST /api/diff` | `{ baseline, target }` (also accepts `v1`/`v2` or `before`/`after`) | `200 ManifestDiffReport` \| `400 { error: "missing_baseline" \| "missing_target" \| "diff_failed" \| "invalid_request", message }` |
@@ -320,7 +280,8 @@ Base path: `/api` (all JSON endpoints enforce a `1 MB` payload cap):
 ```bash
 npm install                       # Install workspace dependencies
 npm run typecheck                 # Strict tsc --noEmit across backend and frontend
-npm test                          # Run 69 tests across 18 suites (12 test files)
+npm test                          # Run 77 tests across 20 suites (14 test files)
+npm run test:e2e                  # Run Playwright E2E browser suite against built dist/
 npm run harvest                   # Regenerate trust-directory.json (34 seed servers)
 npm run build                     # Harvest directory + build frontend, backend, and dist/
 python3 scripts/check-emojis.py . # Verify zero emojis across .ts, .tsx, .css, .html, .md
