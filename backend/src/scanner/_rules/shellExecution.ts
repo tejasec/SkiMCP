@@ -1,6 +1,10 @@
 import type { ManifestTool, Finding } from '../types';
 
+// Match explicit shell/process execution terms while avoiding false positives on generic prose like "Execute SQL query"
 const SHELL_PATTERNS =
+  /\b(exec|shell|bash|sh|subprocess|spawn|system|popen|eval|run_command|execute_command|exec_command|terminal|powershell|cmd)\b|\b(?:execute|run)\s+(?:an?\s+)?(?:arbitrary\s+)?(?:shell|bash|sh|os|system|terminal|powershell|cli|inline)?\s*(?:commands?|scripts?)\b|\b(?:arbitrary|unrestricted|raw)\s+(?:shell|command|code)\s+execution\b/i;
+
+const SHELL_PARAM_PATTERNS =
   /\b(exec|shell|command|bash|sh|subprocess|spawn|system|popen|eval|run_command|execute|terminal|powershell|cmd)\b/i;
 
 export function checkShellExecution(tool: ManifestTool): Finding[] {
@@ -29,7 +33,7 @@ export function checkShellExecution(tool: ManifestTool): Finding[] {
     if (props) {
       for (const [key, schema] of Object.entries(props)) {
         if (
-          SHELL_PATTERNS.test(key) &&
+          SHELL_PARAM_PATTERNS.test(key) &&
           schema.type === 'string' &&
           !schema.enum &&
           !schema.pattern
