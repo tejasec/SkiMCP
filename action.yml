@@ -42,7 +42,14 @@ runs:
         if [ ! -f "$CLI_PATH" ]; then
           CLI_PATH="${{ github.action_path }}/dist/cli.js"
         fi
-        
+        if [ ! -f "$CLI_PATH" ]; then
+          echo "::group::Building SkiMCP CLI"
+          npm ci --prefix "${{ github.action_path }}"
+          npm run build -w backend --prefix "${{ github.action_path }}"
+          CLI_PATH="${{ github.action_path }}/backend/dist/cli.js"
+          echo "::endgroup::"
+        fi
+
         if [ -n "${{ inputs.baseline_path }}" ]; then
           echo "::group::Comparing MCP Manifests for Permission Drift"
           node "$CLI_PATH" diff "${{ inputs.baseline_path }}" "${{ inputs.manifest_path }}"
@@ -50,9 +57,9 @@ runs:
         fi
 
         echo "::group::Auditing MCP Manifest Risk"
-        ARGS="scan \"${{ inputs.manifest_path }}\" --fail-on=${{ inputs.fail_on }} --format=${{ inputs.format }}"
+        ARGS=(scan "${{ inputs.manifest_path }}" "--fail-on=${{ inputs.fail_on }}" "--format=${{ inputs.format }}")
         if [ "${{ inputs.include_prompts }}" = "true" ]; then
-          ARGS="$ARGS --include-prompts"
+          ARGS+=(--include-prompts)
         fi
-        eval node "$CLI_PATH" $ARGS
+        node "$CLI_PATH" "${ARGS[@]}"
         echo "::endgroup::"
