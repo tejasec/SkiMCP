@@ -1,7 +1,22 @@
 {
   "name": "skimcp",
   "version": "0.1.0",
-  "description": "MCP server / CLI tool",
+  "description": "Deterministic security scanner, permission-drift detector, and manifest hardener for Model Context Protocol (MCP) tool servers.",
+  "homepage": "https://skimcp.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tejasec/SkiMCP.git"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "security",
+    "security-scanner",
+    "static-analysis",
+    "prompt-injection",
+    "cli",
+    "devsecops"
+  ],
   "main": "./dist/index.js",
   "bin": {
     "skimcp": "./dist/index.js"
@@ -20,6 +35,7 @@
     "harvest": "tsx scripts/harvest-directory.ts",
     "start": "npm run start -w backend",
     "test": "npm run test -w backend",
+    "test:e2e": "node scripts/e2e-browser.mjs",
     "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
     "deploy:vercel": "vercel",
     "docker:build": "docker build -t skimcp .",
