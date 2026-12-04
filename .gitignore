@@ -6,3 +6,4 @@ dist/
 STARTUP.md
 
 .vercel
+.env*
