@@ -2010,18 +2010,12 @@ export async function harvestAndBuildDirectory(options: { onlineFetch?: boolean 
     servers,
   };
 
-  // Write to frontend data directory
+  // Write to frontend data directory (single canonical copy)
   const frontendDataDir = path.resolve(ROOT_DIR, 'frontend/src/data');
-  const backendDataDir = path.resolve(ROOT_DIR, 'backend/src/data');
-
   await fs.mkdir(frontendDataDir, { recursive: true });
-  await fs.mkdir(backendDataDir, { recursive: true });
 
   const targetPathFrontend = path.join(frontendDataDir, 'trust-directory.json');
-  const targetPathBackend = path.join(backendDataDir, 'trust-directory.json');
-
   await fs.writeFile(targetPathFrontend, JSON.stringify(dataset, null, 2), 'utf-8');
-  await fs.writeFile(targetPathBackend, JSON.stringify(dataset, null, 2), 'utf-8');
 
   console.log(`[OK] Harvest complete!`);
   console.log(`[PKG] Total Servers Audited: ${servers.length}`);
