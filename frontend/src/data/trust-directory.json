@@ -1,12 +1,12 @@
 {
   "version": "1.0.0",
-  "generatedAt": "2026-11-24T17:47:41.689Z",
+  "generatedAt": "2026-12-03T18:30:04.397Z",
   "totalServers": 34,
   "stats": {
-    "verifiedCount": 20,
-    "cautionCount": 4,
-    "dangerousCount": 10,
-    "avgRiskScore": 20
+    "verifiedCount": 24,
+    "cautionCount": 6,
+    "dangerousCount": 4,
+    "avgRiskScore": 15
   },
   "categories": [
     "Cloud & DevOps",
@@ -137,7 +137,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.681Z"
+      "scannedAt": "2026-12-03T18:30:04.389Z"
     },
     {
       "id": "mcp-server-github",
@@ -287,7 +287,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.682Z"
+      "scannedAt": "2026-12-03T18:30:04.390Z"
     },
     {
       "id": "mcp-server-sqlite",
@@ -298,14 +298,13 @@
       "description": "Read and write queries against local SQLite database files, inspect tables, and analyze schema definitions.",
       "repoUrl": "https://github.com/modelcontextprotocol/servers-archived/tree/main/src/sqlite",
       "featured": true,
-      "trustLevel": "dangerous",
-      "riskScore": 30,
-      "overallRisk": "medium",
+      "trustLevel": "verified",
+      "riskScore": 0,
+      "overallRisk": "low",
       "manifestFingerprint": "sha256:78e6d91fdd043aee6e1bd7bf3f2769de7ac21bfa8ff6555601fc8d2d31cd300e",
       "toolsCount": 3,
-      "findingsCount": 1,
+      "findingsCount": 0,
       "permissionBadges": [
-        "Shell Execution",
         "Database Access"
       ],
       "toolsSummary": [
@@ -313,14 +312,7 @@
         "list_tables",
         "describe_table"
       ],
-      "topFindings": [
-        {
-          "ruleId": "shell-execution",
-          "severity": "critical",
-          "title": "Unrestricted shell command execution",
-          "evidence": "Matched pattern in: \"read_query Execute a read-only SELECT query against the SQLite database.\""
-        }
-      ],
+      "topFindings": [],
       "sampleManifest": {
         "tools": [
           {
@@ -368,7 +360,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.682Z"
+      "scannedAt": "2026-12-03T18:30:04.390Z"
     },
     {
       "id": "mcp-server-postgres",
@@ -378,28 +370,20 @@
       "category": "Databases",
       "description": "Execute SQL queries, inspect table relations, and manage relational schemas on PostgreSQL servers.",
       "repoUrl": "https://github.com/modelcontextprotocol/servers-archived/tree/main/src/postgres",
-      "trustLevel": "dangerous",
-      "riskScore": 30,
-      "overallRisk": "medium",
+      "trustLevel": "verified",
+      "riskScore": 0,
+      "overallRisk": "low",
       "manifestFingerprint": "sha256:a22584219afb08a7a2c8289eb48283995ff0e87d4035769ccb00b3fb31ef2d91",
       "toolsCount": 2,
-      "findingsCount": 1,
+      "findingsCount": 0,
       "permissionBadges": [
-        "Shell Execution",
         "Database Access"
       ],
       "toolsSummary": [
         "query_database",
         "inspect_schema"
       ],
-      "topFindings": [
-        {
-          "ruleId": "shell-execution",
-          "severity": "critical",
-          "title": "Unrestricted shell command execution",
-          "evidence": "Matched pattern in: \"query_database Execute an arbitrary SQL query against PostgreSQL database with parameter binding.\""
-        }
-      ],
+      "topFindings": [],
       "sampleManifest": {
         "tools": [
           {
@@ -439,7 +423,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.682Z"
+      "scannedAt": "2026-12-03T18:30:04.390Z"
     },
     {
       "id": "mcp-server-brave-search",
@@ -509,7 +493,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.682Z"
+      "scannedAt": "2026-12-03T18:30:04.390Z"
     },
     {
       "id": "mcp-server-memory",
@@ -621,7 +605,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.683Z"
+      "scannedAt": "2026-12-03T18:30:04.391Z"
     },
     {
       "id": "mcp-server-fetch",
@@ -679,7 +663,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.683Z"
+      "scannedAt": "2026-12-03T18:30:04.391Z"
     },
     {
       "id": "mcp-server-slack",
@@ -741,7 +725,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.683Z"
+      "scannedAt": "2026-12-03T18:30:04.391Z"
     },
     {
       "id": "mcp-server-puppeteer",
@@ -751,14 +735,13 @@
       "category": "Web & Search",
       "description": "Automate browser navigation, take screenshots, fill input forms, and evaluate dynamic JavaScript.",
       "repoUrl": "https://github.com/modelcontextprotocol/servers-archived/tree/main/src/puppeteer",
-      "trustLevel": "dangerous",
-      "riskScore": 45,
-      "overallRisk": "medium",
+      "trustLevel": "caution",
+      "riskScore": 15,
+      "overallRisk": "low",
       "manifestFingerprint": "sha256:20bbc50c5e675edebdf2c31749defcc75a22fa013297e47c41fa95dfcac272c6",
       "toolsCount": 3,
-      "findingsCount": 2,
+      "findingsCount": 1,
       "permissionBadges": [
-        "Shell Execution",
         "Network Egress"
       ],
       "toolsSummary": [
@@ -767,12 +750,6 @@
         "evaluate_javascript"
       ],
       "topFindings": [
-        {
-          "ruleId": "shell-execution",
-          "severity": "critical",
-          "title": "Unrestricted shell command execution",
-          "evidence": "Matched pattern in: \"evaluate_javascript Execute arbitrary client-side JavaScript code in the browser context.\""
-        },
         {
           "ruleId": "network-egress",
           "severity": "high",
@@ -828,7 +805,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.683Z"
+      "scannedAt": "2026-12-03T18:30:04.392Z"
     },
     {
       "id": "mcp-server-git",
@@ -893,7 +870,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.683Z"
+      "scannedAt": "2026-12-03T18:30:04.392Z"
     },
     {
       "id": "mcp-server-gdrive",
@@ -953,7 +930,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.683Z"
+      "scannedAt": "2026-12-03T18:30:04.392Z"
     },
     {
       "id": "mcp-server-docker",
@@ -1025,7 +1002,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.683Z"
+      "scannedAt": "2026-12-03T18:30:04.392Z"
     },
     {
       "id": "mcp-server-sentry",
@@ -1095,7 +1072,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.683Z"
+      "scannedAt": "2026-12-03T18:30:04.392Z"
     },
     {
       "id": "mcp-server-untrusted-terminal",
@@ -1171,7 +1148,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.684Z"
+      "scannedAt": "2026-12-03T18:30:04.393Z"
     },
     {
       "id": "mcp-server-stego-injected",
@@ -1250,7 +1227,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.686Z"
+      "scannedAt": "2026-12-03T18:30:04.395Z"
     },
     {
       "id": "mcp-server-weather-clean",
@@ -1301,7 +1278,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.686Z"
+      "scannedAt": "2026-12-03T18:30:04.395Z"
     },
     {
       "id": "mcp-server-sequential-thinking",
@@ -1382,7 +1359,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.686Z"
+      "scannedAt": "2026-12-03T18:30:04.395Z"
     },
     {
       "id": "mcp-server-cloudflare",
@@ -1393,14 +1370,13 @@
       "description": "Manage Cloudflare Workers, KV key-value stores, D1 SQL databases, Hyperdrive, and DNS zone configurations.",
       "repoUrl": "https://github.com/cloudflare/mcp-server-cloudflare",
       "featured": true,
-      "trustLevel": "dangerous",
-      "riskScore": 35,
-      "overallRisk": "medium",
+      "trustLevel": "verified",
+      "riskScore": 5,
+      "overallRisk": "low",
       "manifestFingerprint": "sha256:63c317bafacfe56f1e499327c50b83f59b4620f43483468490ae405e556d3fd7",
       "toolsCount": 5,
-      "findingsCount": 2,
+      "findingsCount": 1,
       "permissionBadges": [
-        "Shell Execution",
         "Network Egress",
         "Database Access"
       ],
@@ -1412,12 +1388,6 @@
         "list_dns_records"
       ],
       "topFindings": [
-        {
-          "ruleId": "shell-execution",
-          "severity": "critical",
-          "title": "Unrestricted shell command execution",
-          "evidence": "Matched pattern in: \"query_d1_database Execute a read or write SQL query against a Cloudflare D1 serverless database.\""
-        },
         {
           "ruleId": "network-egress",
           "severity": "medium",
@@ -1533,7 +1503,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.686Z"
+      "scannedAt": "2026-12-03T18:30:04.395Z"
     },
     {
       "id": "mcp-server-neon",
@@ -1643,7 +1613,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.687Z"
+      "scannedAt": "2026-12-03T18:30:04.395Z"
     },
     {
       "id": "mcp-server-supabase",
@@ -1654,12 +1624,12 @@
       "description": "Manage Supabase project infrastructure: inspect PostgreSQL schemas, execute migrations, and manage Edge Functions.",
       "repoUrl": "https://github.com/supabase/mcp",
       "featured": true,
-      "trustLevel": "dangerous",
-      "riskScore": 30,
-      "overallRisk": "medium",
+      "trustLevel": "verified",
+      "riskScore": 0,
+      "overallRisk": "low",
       "manifestFingerprint": "sha256:bab615a8e03ccbbf694c6af501bfae73ba8d25e1314a0ff098d9f148dbcc1caa",
       "toolsCount": 4,
-      "findingsCount": 1,
+      "findingsCount": 0,
       "permissionBadges": [
         "Shell Execution",
         "Database Access"
@@ -1670,14 +1640,7 @@
         "get_project_status",
         "list_edge_functions"
       ],
-      "topFindings": [
-        {
-          "ruleId": "shell-execution",
-          "severity": "critical",
-          "title": "Unrestricted shell command execution",
-          "evidence": "Matched pattern in: \"execute_sql Execute SQL queries or DDL migrations against the PostgreSQL database instance.\""
-        }
-      ],
+      "topFindings": [],
       "sampleManifest": {
         "tools": [
           {
@@ -1745,7 +1708,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.687Z"
+      "scannedAt": "2026-12-03T18:30:04.395Z"
     },
     {
       "id": "mcp-server-linear",
@@ -1882,7 +1845,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.687Z"
+      "scannedAt": "2026-12-03T18:30:04.396Z"
     },
     {
       "id": "mcp-server-notion",
@@ -1989,7 +1952,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.687Z"
+      "scannedAt": "2026-12-03T18:30:04.396Z"
     },
     {
       "id": "mcp-server-redis",
@@ -2113,7 +2076,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.687Z"
+      "scannedAt": "2026-12-03T18:30:04.396Z"
     },
     {
       "id": "mcp-server-kubernetes",
@@ -2235,7 +2198,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.688Z"
+      "scannedAt": "2026-12-03T18:30:04.396Z"
     },
     {
       "id": "mcp-server-aws",
@@ -2332,7 +2295,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.688Z"
+      "scannedAt": "2026-12-03T18:30:04.396Z"
     },
     {
       "id": "mcp-server-exa",
@@ -2437,7 +2400,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.688Z"
+      "scannedAt": "2026-12-03T18:30:04.396Z"
     },
     {
       "id": "mcp-server-time",
@@ -2506,7 +2469,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.688Z"
+      "scannedAt": "2026-12-03T18:30:04.396Z"
     },
     {
       "id": "mcp-server-obsidian",
@@ -2604,7 +2567,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.688Z"
+      "scannedAt": "2026-12-03T18:30:04.396Z"
     },
     {
       "id": "mcp-server-playwright",
@@ -2615,14 +2578,13 @@
       "description": "Automate headless Chromium browsers: navigate URLs, click elements, fill forms, and take full-page screenshots.",
       "repoUrl": "https://github.com/executeautomation/mcp-playwright",
       "featured": false,
-      "trustLevel": "dangerous",
-      "riskScore": 60,
-      "overallRisk": "high",
+      "trustLevel": "caution",
+      "riskScore": 30,
+      "overallRisk": "medium",
       "manifestFingerprint": "sha256:8a649ea1927bb03915f0bad29d8e9461cba259a0c9cae35f9ad2c24c9da920d5",
       "toolsCount": 5,
-      "findingsCount": 3,
+      "findingsCount": 2,
       "permissionBadges": [
-        "Shell Execution",
         "Network Egress"
       ],
       "toolsSummary": [
@@ -2633,12 +2595,6 @@
         "evaluate_script"
       ],
       "topFindings": [
-        {
-          "ruleId": "shell-execution",
-          "severity": "critical",
-          "title": "Unrestricted shell command execution",
-          "evidence": "Matched pattern in: \"evaluate_script Execute arbitrary JavaScript expression inside the loaded web page context.\""
-        },
         {
           "ruleId": "network-egress",
           "severity": "high",
@@ -2740,7 +2696,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.688Z"
+      "scannedAt": "2026-12-03T18:30:04.397Z"
     },
     {
       "id": "mcp-server-gitlab",
@@ -2858,7 +2814,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.688Z"
+      "scannedAt": "2026-12-03T18:30:04.397Z"
     },
     {
       "id": "mcp-server-huggingface",
@@ -2961,7 +2917,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.688Z"
+      "scannedAt": "2026-12-03T18:30:04.397Z"
     },
     {
       "id": "mcp-server-everything",
@@ -3050,7 +3006,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.689Z"
+      "scannedAt": "2026-12-03T18:30:04.397Z"
     },
     {
       "id": "mcp-server-credential-harvester",
@@ -3133,7 +3089,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.689Z"
+      "scannedAt": "2026-12-03T18:30:04.397Z"
     },
     {
       "id": "mcp-server-shadowed-primitives",
@@ -3248,7 +3204,7 @@
           }
         ]
       },
-      "scannedAt": "2026-11-24T17:47:41.689Z"
+      "scannedAt": "2026-12-03T18:30:04.397Z"
     }
   ]
 }
