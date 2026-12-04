@@ -7,12 +7,14 @@ on:
       - '**/*manifest*.yaml'
       - '**/claude_desktop_config.json'
       - '**/mcp*.json'
+      - 'backend/test/fixtures/*.json'
   pull_request:
     paths:
       - '**/*manifest*.json'
       - '**/*manifest*.yaml'
       - '**/claude_desktop_config.json'
       - '**/mcp*.json'
+      - 'backend/test/fixtures/*.json'
 
 jobs:
   audit-mcp-manifests:
@@ -26,23 +28,30 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20'
+          cache: npm
 
-      - name: Install SkiMCP
-        run: npm install -g @skimcp/backend
-
-      - name: Audit Manifests with Security Gate
+      - name: Install and Build SkiMCP CLI
         run: |
-          echo "🔍 Scanning MCP tool definitions for shell execution, prompt injection, and over-permissions..."
-          # Scan config and fail the check if any HIGH or CRITICAL severity findings are detected
-          npx skimcp scan ./claude_desktop_config.json --fail-on=high --format=table
+          npm ci
+          npm run build -w backend
+
+      - name: Audit Safe Fixture Manifest
+        run: |
+          echo "[AUDIT] Scanning baseline safe MCP manifest fixture..."
+          node backend/dist/cli.js scan ./backend/test/fixtures/cli-safe.json --fail-on=high --format=table
+
+      - name: Audit Optional Desktop Config
+        if: hashFiles('claude_desktop_config.json') != ''
+        run: |
+          node backend/dist/cli.js scan ./claude_desktop_config.json --fail-on=high --format=table
 
       - name: Compare Baseline vs PR for Permission Escalations
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && hashFiles('claude_desktop_config.json') != ''
         run: |
           git fetch origin ${{ github.base_ref }} --depth=1
           git show origin/${{ github.base_ref }}:./claude_desktop_config.json > /tmp/base_manifest.json || true
           if [ -f /tmp/base_manifest.json ]; then
-            echo "🔀 Running Permission Diff against baseline..."
-            npx skimcp diff /tmp/base_manifest.json ./claude_desktop_config.json
+            echo "[DIFF] Running Permission Diff against baseline..."
+            node backend/dist/cli.js diff /tmp/base_manifest.json ./claude_desktop_config.json --fail-on=high
           fi
