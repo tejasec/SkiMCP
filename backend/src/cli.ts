@@ -48,6 +48,7 @@ ${c.bold}OPTIONS:${c.reset}
   ${c.yellow}--format=<format>${c.reset}         Output format: table (default), json, markdown
   ${c.yellow}--output=<path>${c.reset}           Write output to file instead of stdout
   ${c.yellow}--include-prompts${c.reset}         Audit MCP resources and prompt templates for injection
+  ${c.yellow}--ephemeral${c.reset}               Force stateless, offline-safe local mode (zero persistence/telemetry)
   ${c.yellow}--help, -h${c.reset}                Show this help message
 
 ${c.bold}EXAMPLES:${c.reset}
@@ -103,7 +104,8 @@ export async function runCli(args: string[]): Promise<number> {
     return 0;
   }
 
-  const command = args[0];
+  const positional = args.filter((a) => !a.startsWith('-'));
+  const command = positional[0];
   const failOnArg = args.find((a) => a.startsWith('--fail-on='));
   const failOn = (failOnArg ? failOnArg.split('=')[1] : null) as Severity | null;
   const formatArg = args.find((a) => a.startsWith('--format='));
@@ -111,6 +113,10 @@ export async function runCli(args: string[]): Promise<number> {
   const outputArg = args.find((a) => a.startsWith('--output='));
   const outputPath = outputArg ? outputArg.split('=')[1] : null;
   const includePrompts = args.includes('--include-prompts');
+  const ephemeral = args.includes('--ephemeral');
+  if (ephemeral) {
+    process.env.STATELESS = 'true';
+  }
 
   if (command === 'version' || args.includes('-v') || args.includes('--version')) {
     console.log('SkiMCP v0.1.0');
@@ -119,7 +125,7 @@ export async function runCli(args: string[]): Promise<number> {
 
   // ── SCAN COMMAND ──────────────────────────────────────────────────────────
   if (command === 'scan') {
-    const target = args[1];
+    const target = positional[1];
     if (!target) {
       console.error(`${c.red}Error:${c.reset} Please provide a manifest file path or URL to scan.`);
       return 2;
@@ -189,8 +195,8 @@ export async function runCli(args: string[]): Promise<number> {
 
   // ── DIFF COMMAND ──────────────────────────────────────────────────────────
   if (command === 'diff') {
-    const baseTarget = args[1];
-    const newTarget = args[2];
+    const baseTarget = positional[1];
+    const newTarget = positional[2];
     if (!baseTarget || !newTarget) {
       console.error(`${c.red}Error:${c.reset} Please provide baseline (v1) and target (v2) manifest file paths.`);
       return 2;
@@ -249,7 +255,7 @@ export async function runCli(args: string[]): Promise<number> {
 
   // ── HARDEN COMMAND ────────────────────────────────────────────────────────
   if (command === 'harden') {
-    const target = args[1];
+    const target = positional[1];
     if (!target) {
       console.error(`${c.red}Error:${c.reset} Please provide a manifest file path to harden.`);
       return 2;
