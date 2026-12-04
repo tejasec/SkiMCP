@@ -1,50 +1,42 @@
-import { validateUrlForSsrf } from './_ssrf';
-export { validateUrlForSsrf } from './_ssrf';
+import { resolveValidatedUrlForSsrf } from './_ssrf';
+import { openPinnedRequest, type PinnedResponse } from './_pinnedHttp';
+export { validateUrlForSsrf, resolveValidatedUrlForSsrf } from './_ssrf';
 
 const REQUEST_TIMEOUT_MS = 10000;
 const MAX_BODY_BYTES = 1024 * 1024; // 1 MB cap
 
 /**
- * Safe fetch wrapper that enforces SSRF checks on initial URL and on every redirect.
+ * Safe DNS-pinned HTTP/HTTPS fetch wrapper that enforces SSRF checks on the
+ * initial URL and on every redirect hop without DNS-rebinding TOCTOU.
  */
 async function safeFetch(
   initialUrl: string,
-  options: RequestInit = {},
+  options: { method?: 'GET' | 'POST'; headers?: Record<string, string>; body?: string } = {},
   maxRedirects = 3,
-): Promise<Response> {
+): Promise<PinnedResponse> {
   let currentUrl = initialUrl;
 
   for (let hop = 0; hop <= maxRedirects; hop++) {
-    // Validate target URL before connecting
-    await validateUrlForSsrf(currentUrl);
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    const resolvedTarget = await resolveValidatedUrlForSsrf(currentUrl);
 
     try {
-      const res = await fetch(currentUrl, {
+      const res = await openPinnedRequest(resolvedTarget, {
         ...options,
-        redirect: 'manual', // Manually intercept redirects to validate each target
-        signal: controller.signal,
+        timeoutMs: REQUEST_TIMEOUT_MS,
       });
 
-      clearTimeout(timer);
-
-      // Check for redirects
       if ([301, 302, 303, 307, 308].includes(res.status)) {
-        const location = res.headers.get('location');
+        const location = res.headers['location'];
+        res.close();
         if (!location) {
           throw `Server returned HTTP ${res.status} redirect without a Location header.`;
         }
-        // Resolve relative redirects
-        const nextUrl = new URL(location, currentUrl).toString();
-        currentUrl = nextUrl;
+        currentUrl = new URL(location, currentUrl).toString();
         continue;
       }
 
       return res;
     } catch (err) {
-      clearTimeout(timer);
       if (err instanceof Error && err.name === 'AbortError') {
         throw `Request timed out after ${REQUEST_TIMEOUT_MS / 1000}s while connecting to ${currentUrl}.`;
       }
@@ -60,14 +52,13 @@ async function safeFetch(
  * Fetch tools from a live MCP server via HTTP POST (JSON-RPC), HTTP GET, or SSE transport.
  */
 export async function fetchLiveMcpManifest(targetUrl: string): Promise<unknown> {
-  const urlObj = await validateUrlForSsrf(targetUrl);
+  const { url: urlObj } = await resolveValidatedUrlForSsrf(targetUrl);
   const isSseUrl = urlObj.pathname.endsWith('/sse') || urlObj.searchParams.has('sse');
 
-  // If endpoint appears to be SSE, attempt SSE handshake first
   if (isSseUrl) {
     try {
       return await fetchViaSse(targetUrl);
-    } catch (sseErr) {
+    } catch {
       // Fall through to JSON-RPC HTTP POST if SSE connection failed
     }
   }
@@ -88,16 +79,16 @@ export async function fetchLiveMcpManifest(targetUrl: string): Promise<unknown> 
       }),
     });
 
-    const contentType = postRes.headers.get('content-type') || '';
+    const contentType = postRes.headers['content-type'] || '';
 
     if (postRes.ok) {
       if (contentType.includes('text/event-stream')) {
         return await parseSseStream(postRes);
       }
-      const json = await postRes.json();
-      return json;
+      return await postRes.readJson(MAX_BODY_BYTES);
     }
-  } catch (postErr) {
+    postRes.close();
+  } catch {
     // If POST fails, try GET before giving up
   }
 
@@ -110,9 +101,10 @@ export async function fetchLiveMcpManifest(targetUrl: string): Promise<unknown> 
       },
     });
 
-    const contentType = getRes.headers.get('content-type') || '';
+    const contentType = getRes.headers['content-type'] || '';
 
     if (!getRes.ok) {
+      getRes.close();
       throw `HTTP request failed with status ${getRes.status}: ${getRes.statusText}`;
     }
 
@@ -120,11 +112,7 @@ export async function fetchLiveMcpManifest(targetUrl: string): Promise<unknown> 
       return await parseSseStream(getRes);
     }
 
-    const text = await getRes.text();
-    if (text.length > MAX_BODY_BYTES) {
-      throw `Response exceeded maximum permitted size of 1MB (${text.length} bytes).`;
-    }
-
+    const text = await getRes.readText(MAX_BODY_BYTES);
     try {
       return JSON.parse(text);
     } catch {
@@ -151,25 +139,19 @@ async function fetchViaSse(sseUrl: string): Promise<unknown> {
   });
 
   if (!sseRes.ok) {
+    sseRes.close();
     throw `SSE handshake failed with status ${sseRes.status}`;
   }
 
-  if (!sseRes.body) {
-    throw 'No response body received from SSE endpoint.';
-  }
-
-  const reader = sseRes.body.getReader();
-  const decoder = new TextDecoder();
   let buffer = '';
   let endpointUrl: string | null = null;
   const startTime = Date.now();
 
   try {
-    while (Date.now() - startTime < REQUEST_TIMEOUT_MS) {
-      const { value, done } = await reader.read();
-      if (done) break;
+    for await (const chunk of sseRes.streamTextChunks()) {
+      if (Date.now() - startTime >= REQUEST_TIMEOUT_MS) break;
 
-      buffer += decoder.decode(value, { stream: true });
+      buffer += chunk;
       const events = buffer.split('\n\n');
       buffer = events.pop() ?? '';
 
@@ -186,13 +168,11 @@ async function fetchViaSse(sseUrl: string): Promise<unknown> {
           }
         }
 
-        // Endpoint event establishes the message destination
         if (eventType === 'endpoint' && eventData) {
           endpointUrl = new URL(eventData, sseUrl).toString();
           break;
         }
 
-        // If the event itself contains tools or a JSON-RPC response with tools
         if (eventData) {
           try {
             const parsed = JSON.parse(eventData);
@@ -211,14 +191,12 @@ async function fetchViaSse(sseUrl: string): Promise<unknown> {
       if (endpointUrl) break;
     }
   } finally {
-    reader.releaseLock();
+    sseRes.close();
   }
 
   if (endpointUrl) {
-    // Validate target messages URL against SSRF
-    await validateUrlForSsrf(endpointUrl);
+    await resolveValidatedUrlForSsrf(endpointUrl);
 
-    // POST tools/list to the discovered endpoint
     const postRes = await safeFetch(endpointUrl, {
       method: 'POST',
       headers: {
@@ -233,8 +211,9 @@ async function fetchViaSse(sseUrl: string): Promise<unknown> {
     });
 
     if (postRes.ok) {
-      return await postRes.json();
+      return await postRes.readJson(MAX_BODY_BYTES);
     }
+    postRes.close();
   }
 
   throw 'Could not extract MCP tools from SSE stream.';
@@ -243,22 +222,15 @@ async function fetchViaSse(sseUrl: string): Promise<unknown> {
 /**
  * Parse an SSE response stream looking for a JSON payload containing tools.
  */
-async function parseSseStream(response: Response): Promise<unknown> {
-  if (!response.body) {
-    throw 'No response body received from SSE stream.';
-  }
-
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
+async function parseSseStream(response: PinnedResponse): Promise<unknown> {
   let buffer = '';
   const startTime = Date.now();
 
   try {
-    while (Date.now() - startTime < REQUEST_TIMEOUT_MS) {
-      const { value, done } = await reader.read();
-      if (done) break;
+    for await (const chunk of response.streamTextChunks()) {
+      if (Date.now() - startTime >= REQUEST_TIMEOUT_MS) break;
 
-      buffer += decoder.decode(value, { stream: true });
+      buffer += chunk;
       const blocks = buffer.split('\n\n');
       buffer = blocks.pop() ?? '';
 
@@ -283,7 +255,7 @@ async function parseSseStream(response: Response): Promise<unknown> {
       }
     }
   } finally {
-    reader.releaseLock();
+    response.close();
   }
 
   throw 'No MCP tools found in SSE stream.';
