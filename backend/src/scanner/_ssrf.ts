@@ -92,17 +92,22 @@ function isPrivateIPv6(ip: string): boolean {
   return false;
 }
 
+export interface ResolvedSafeTarget {
+  url: URL;
+  address: string;
+  family: 4 | 6;
+}
+
 /**
- * Validate a target URL against SSRF attacks.
- * Verifies protocol and resolves IP addresses to block private, loopback,
- * and link-local cloud metadata IPs.
+ * Resolve and validate a target URL against SSRF attacks, returning the
+ * pinned safe IP address and address family to eliminate DNS-rebinding TOCTOU.
  *
  * @throws string error message explaining why the URL was blocked
  */
-export async function validateUrlForSsrf(
+export async function resolveValidatedUrlForSsrf(
   targetUrl: string,
   options?: { allowLoopbackForTesting?: boolean },
-): Promise<URL> {
+): Promise<ResolvedSafeTarget> {
   let parsed: URL;
   try {
     parsed = new URL(targetUrl);
@@ -135,9 +140,14 @@ export async function validateUrlForSsrf(
   }
 
   // 3. If hostname is an IP literal, validate directly
-  if (net.isIP(cleanHost)) {
+  const ipVersion = net.isIP(cleanHost);
+  if (ipVersion) {
     if (allowLoopback && (cleanHost === '127.0.0.1' || cleanHost === '::1')) {
-      return parsed;
+      return {
+        url: parsed,
+        address: cleanHost,
+        family: ipVersion === 6 ? 6 : 4,
+      };
     }
     if (net.isIPv4(cleanHost) && isPrivateIPv4(cleanHost)) {
       throw `SSRF Protection: Access to private or loopback IPv4 address "${cleanHost}" is forbidden.`;
@@ -145,10 +155,14 @@ export async function validateUrlForSsrf(
     if (net.isIPv6(cleanHost) && isPrivateIPv6(cleanHost)) {
       throw `SSRF Protection: Access to private or loopback IPv6 address "${cleanHost}" is forbidden.`;
     }
-    return parsed;
+    return {
+      url: parsed,
+      address: cleanHost,
+      family: ipVersion === 6 ? 6 : 4,
+    };
   }
 
-  // 4. Resolve DNS to check the actual IP address (prevents DNS rebinding and nip.io / localtest.me bypasses)
+  // 4. Resolve DNS to check every returned IP address (prevents DNS rebinding and nip.io / localtest.me bypasses)
   try {
     const addresses = await dns.lookup(hostname, { all: true });
     if (!addresses || addresses.length === 0) {
@@ -166,11 +180,31 @@ export async function validateUrlForSsrf(
         throw `SSRF Protection: Host "${hostname}" resolves to private/loopback IPv6 "${record.address}", which is forbidden.`;
       }
     }
+
+    const chosen = addresses[0];
+    return {
+      url: parsed,
+      address: chosen.address,
+      family: chosen.family === 6 ? 6 : 4,
+    };
   } catch (err) {
     if (typeof err === 'string') throw err;
     const msg = err instanceof Error ? err.message : String(err);
     throw `Network validation error for "${hostname}": ${msg}`;
   }
+}
 
-  return parsed;
+/**
+ * Validate a target URL against SSRF attacks.
+ * Verifies protocol and resolves IP addresses to block private, loopback,
+ * and link-local cloud metadata IPs.
+ *
+ * @throws string error message explaining why the URL was blocked
+ */
+export async function validateUrlForSsrf(
+  targetUrl: string,
+  options?: { allowLoopbackForTesting?: boolean },
+): Promise<URL> {
+  const resolved = await resolveValidatedUrlForSsrf(targetUrl, options);
+  return resolved.url;
 }
