@@ -135,8 +135,14 @@ export interface HealthResponse {
 
 // ── API calls ──────────────────────────────────────────────────────
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+
+function apiUrl(path: string): string {
+  return `${API_BASE}${path}`;
+}
+
 export async function getHealth(): Promise<HealthResponse> {
-  const res = await fetch('/api/health');
+  const res = await fetch(apiUrl('/api/health'));
   if (!res.ok) throw new Error(`Health check failed: ${res.status}`);
   return (await res.json()) as HealthResponse;
 }
@@ -158,7 +164,7 @@ export async function scanManifest(
     payload = manifestInput;
   }
 
-  const res = await fetch('/api/scan', {
+  const res = await fetch(apiUrl('/api/scan'), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ manifest: payload, options }),
@@ -181,7 +187,7 @@ export async function scanUrl(
   url: string,
   options?: ScanOptions,
 ): Promise<ScanReport> {
-  const res = await fetch('/api/scan-url', {
+  const res = await fetch(apiUrl('/api/scan-url'), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ url, options }),
@@ -218,7 +224,7 @@ export async function diffManifests(
     targetPayload = targetInput;
   }
 
-  const res = await fetch('/api/diff', {
+  const res = await fetch(apiUrl('/api/diff'), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ baseline: baselinePayload, target: targetPayload }),
@@ -246,7 +252,7 @@ export async function hardenManifest(
     payload = manifestInput;
   }
 
-  const res = await fetch('/api/harden', {
+  const res = await fetch(apiUrl('/api/harden'), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ manifest: payload }),
