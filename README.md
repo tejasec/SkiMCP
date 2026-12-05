@@ -1,4 +1,4 @@
-# SkiMCP - Scan (Or Skim) MCP Servers for Security Risks Fast
+# SkiMCP - Scan MCP Servers for Security Risks, Fast
 
 [![CI](https://github.com/tejasec/SkiMCP/actions/workflows/ci.yml/badge.svg)](https://github.com/tejasec/SkiMCP/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![TypeScript](https://img.shields.io/badge/typescript-strict-blue.svg)](https://www.typescriptlang.org/) [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org/) [![Analysis](https://img.shields.io/badge/analysis-deterministic%20%7C%20zero%20LLM%20calls-blue)](#architecture--security-controls)
 
