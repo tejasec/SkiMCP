@@ -15,9 +15,17 @@ inputs:
     required: false
     default: 'high'
   format:
-    description: 'Output format (markdown, table, json)'
+    description: 'Output format (markdown, table, json, sarif)'
     required: false
     default: 'markdown'
+  output_file:
+    description: 'Optional output file path for scan report (e.g. skimcp-results.sarif)'
+    required: false
+    default: ''
+  upload_sarif:
+    description: 'Upload generated SARIF file to GitHub Code Scanning (requires security-events: write)'
+    required: false
+    default: 'false'
   include_prompts:
     description: 'Opt-in to audit resources/list and prompts/list for injection'
     required: false
@@ -57,9 +65,22 @@ runs:
         fi
 
         echo "::group::Auditing MCP Manifest Risk"
+        OUT_FILE="${{ inputs.output_file }}"
+        if [ "${{ inputs.upload_sarif }}" = "true" ] && [ -z "$OUT_FILE" ]; then
+          OUT_FILE="skimcp-results.sarif"
+        fi
         ARGS=(scan "${{ inputs.manifest_path }}" "--fail-on=${{ inputs.fail_on }}" "--format=${{ inputs.format }}")
+        if [ -n "$OUT_FILE" ]; then
+          ARGS+=("--output=$OUT_FILE")
+        fi
         if [ "${{ inputs.include_prompts }}" = "true" ]; then
           ARGS+=(--include-prompts)
         fi
         node "$CLI_PATH" "${ARGS[@]}"
         echo "::endgroup::"
+
+    - name: Upload SARIF to GitHub Code Scanning
+      if: always() && inputs.upload_sarif == 'true'
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ inputs.output_file != '' && inputs.output_file || 'skimcp-results.sarif' }}

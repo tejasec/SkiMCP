@@ -20,6 +20,9 @@ jobs:
   audit-mcp-manifests:
     name: Audit MCP Manifest Security
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
 
     steps:
       - name: Checkout Repository
@@ -40,6 +43,13 @@ jobs:
         run: |
           echo "[AUDIT] Scanning baseline safe MCP manifest fixture..."
           node backend/dist/cli.js scan ./backend/test/fixtures/cli-safe.json --fail-on=high --format=table
+          node backend/dist/cli.js scan ./backend/test/fixtures/cli-safe.json --fail-on=high --format=sarif --output=skimcp-results.sarif
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: skimcp-results.sarif
 
       - name: Audit Optional Desktop Config
         if: hashFiles('claude_desktop_config.json') != ''
