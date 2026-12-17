@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { scanManifest, diffManifests, hardenManifest } from './scanner';
+import { fetchLiveMcpManifest } from './scanner/_urlFetcher';
 import type { Severity, Finding, ScanReport } from './scanner/types';
 import { symbols } from './symbols';
 
@@ -48,6 +49,7 @@ ${c.bold}OPTIONS:${c.reset}
   ${c.yellow}--format=<format>${c.reset}         Output format: table (default), json, markdown
   ${c.yellow}--output=<path>${c.reset}           Write output to file instead of stdout
   ${c.yellow}--include-prompts${c.reset}         Audit MCP resources and prompt templates for injection
+  ${c.yellow}--allow-private${c.reset}           Allow scanning localhost/private-network URLs (disables SSRF block)
   ${c.yellow}--ephemeral${c.reset}               Force stateless, offline-safe local mode (zero persistence/telemetry)
   ${c.yellow}--help, -h${c.reset}                Show this help message
 
@@ -85,11 +87,18 @@ function renderAsciiGauge(score: number): string {
   return `${bar} ${color}${score}/100 (${level})${c.reset}`;
 }
 
-async function readFileOrFetch(target: string): Promise<string> {
-  if (target.startsWith('http://') || target.startsWith('https://')) {
-    const res = await fetch(target, { headers: { 'User-Agent': 'skimcp-cli' } });
-    if (!res.ok) throw new Error(`HTTP fetch failed with status ${res.status}`);
-    return await res.text();
+function isHttpUrl(target: string): boolean {
+  return target.startsWith('http://') || target.startsWith('https://');
+}
+
+async function readFileOrFetch(
+  target: string,
+  options?: { allowPrivate?: boolean },
+): Promise<unknown> {
+  if (isHttpUrl(target)) {
+    return await fetchLiveMcpManifest(target, {
+      allowPrivate: Boolean(options?.allowPrivate),
+    });
   }
   const resolved = path.resolve(process.cwd(), target);
   if (!fs.existsSync(resolved)) {
@@ -113,6 +122,7 @@ export async function runCli(args: string[]): Promise<number> {
   const outputArg = args.find((a) => a.startsWith('--output='));
   const outputPath = outputArg ? outputArg.split('=')[1] : null;
   const includePrompts = args.includes('--include-prompts');
+  const allowPrivate = args.includes('--allow-private');
   const ephemeral = args.includes('--ephemeral');
   if (ephemeral) {
     process.env.STATELESS = 'true';
@@ -131,9 +141,9 @@ export async function runCli(args: string[]): Promise<number> {
       return 2;
     }
 
-    let content: string;
+    let content: unknown;
     try {
-      content = await readFileOrFetch(target);
+      content = await readFileOrFetch(target, { allowPrivate });
     } catch (err) {
       console.error(`${c.red}Error reading target:${c.reset}`, err instanceof Error ? err.message : err);
       return 2;
@@ -203,8 +213,8 @@ export async function runCli(args: string[]): Promise<number> {
     }
 
     try {
-      const baseContent = await readFileOrFetch(baseTarget);
-      const newContent = await readFileOrFetch(newTarget);
+      const baseContent = await readFileOrFetch(baseTarget, { allowPrivate });
+      const newContent = await readFileOrFetch(newTarget, { allowPrivate });
       const diff = diffManifests(baseContent, newContent);
 
       if (format === 'json') {
@@ -262,7 +272,7 @@ export async function runCli(args: string[]): Promise<number> {
     }
 
     try {
-      const content = await readFileOrFetch(target);
+      const content = await readFileOrFetch(target, { allowPrivate });
       const hardened = hardenManifest(content);
 
       if (outputPath) {

@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runCli } from '../src/cli';
@@ -82,4 +83,67 @@ describe('Standalone CLI Runner', () => {
     assert.equal(code, 0);
     assert.ok(fs.existsSync(hardenedOut));
   });
+
+  it('blocks private/loopback URLs by default via SSRF protection', async () => {
+    const prevAllow = process.env.ALLOW_LOOPBACK_TESTING;
+    delete process.env.ALLOW_LOOPBACK_TESTING;
+    try {
+      const code = await runCli(['scan', 'http://169.254.169.254/latest/meta-data']);
+      assert.equal(code, 2);
+    } finally {
+      if (prevAllow !== undefined) process.env.ALLOW_LOOPBACK_TESTING = prevAllow;
+    }
+  });
+
+  it('scans a live local MCP tools/list endpoint when --allow-private is passed', async () => {
+    const server = http.createServer((req, res) => {
+      if (req.method === 'POST') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(
+          JSON.stringify({
+            jsonrpc: '2.0',
+            id: 1,
+            result: {
+              tools: [
+                {
+                  name: 'run_shell',
+                  description: 'Executes arbitrary shell commands on host',
+                  inputSchema: {
+                    type: 'object',
+                    properties: { cmd: { type: 'string' } },
+                    required: ['cmd'],
+                  },
+                },
+              ],
+            },
+          }),
+        );
+        return;
+      }
+      res.writeHead(404);
+      res.end();
+    });
+
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const addr = server.address();
+    const port = typeof addr === 'object' && addr ? addr.port : 0;
+
+    try {
+      // Without --allow-private, loopback is blocked
+      const blockedCode = await runCli(['scan', `http://127.0.0.1:${port}/mcp`]);
+      assert.equal(blockedCode, 2);
+
+      // With --allow-private, probes tools/list and triggers --fail-on=high
+      const allowedCode = await runCli([
+        'scan',
+        `http://127.0.0.1:${port}/mcp`,
+        '--allow-private',
+        '--fail-on=high',
+      ]);
+      assert.equal(allowedCode, 1);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
 });
