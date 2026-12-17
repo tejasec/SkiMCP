@@ -31,7 +31,7 @@
   ],
   "scripts": {
     "dev": "concurrently \"npm run dev -w backend\" \"npm run dev -w frontend\"",
-    "build": "npm run harvest && npm run build -w frontend && npm run build -w backend && cp -r backend/dist ./dist && chmod +x ./dist/index.js ./dist/cli.js",
+    "build": "npm run harvest && npm run build -w frontend && npm run build -w backend && rm -rf ./dist && cp -r backend/dist ./dist && chmod +x ./dist/index.js ./dist/cli.js",
     "harvest": "tsx scripts/harvest-directory.ts",
     "start": "npm run start -w backend",
     "test": "npm run test -w backend",
