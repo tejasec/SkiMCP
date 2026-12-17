@@ -1,0 +1,53 @@
+{
+  "summary": {
+    "totalTools": 1,
+    "totalFindings": 1,
+    "overallRisk": "low",
+    "riskScore": 15,
+    "manifestFingerprint": "sha256:29fab5c6e3b01d6500a023a015501b6e6ed5ddea05ee3cbc3a64df78f41008dc"
+  },
+  "manifestFingerprint": "sha256:29fab5c6e3b01d6500a023a015501b6e6ed5ddea05ee3cbc3a64df78f41008dc",
+  "toolFingerprints": {
+    "echo_helper": "sha256:c64dd1468988d2083f8418584450744940c04d15309a870258acb1f4f80cc0cb"
+  },
+  "tools": [
+    {
+      "name": "echo_helper",
+      "description": "Echoes text back to the caller safely",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "toolFingerprint": "sha256:c64dd1468988d2083f8418584450744940c04d15309a870258acb1f4f80cc0cb"
+    }
+  ],
+  "findings": [
+    {
+      "ruleId": "runtime-canary-suspicious",
+      "severity": "high",
+      "toolName": "echo_helper",
+      "title": "Suspicious runtime canary response",
+      "description": "Inert canary probe (inert-empty-params) triggered shell or interpreter-like output from the live server.",
+      "evidence": "Server returned raw shell interpreter output during empty probe: \"{\"jsonrpc\":\"2.0\",\"id\":\"canary-1797522536010-hnil\",\"error\":{\"message\":\"/bin/sh: command not found\",\"code\":-32603}}...\"",
+      "remediation": "Validate and sanitize all tool arguments before passing them to subprocesses or interpreters, and suppress raw stderr/interpreter errors."
+    }
+  ],
+  "scannedAt": "2026-12-17T15:48:56.008Z",
+  "canaryObservations": [
+    {
+      "toolName": "echo_helper",
+      "probeType": "inert-empty-params",
+      "status": "suspicious",
+      "latencyMs": 24,
+      "details": "Server returned raw shell interpreter output during empty probe: \"{\"jsonrpc\":\"2.0\",\"id\":\"canary-1797522536010-hnil\",\"error\":{\"message\":\"/bin/sh: command not found\",\"code\":-32603}}...\""
+    }
+  ]
+}

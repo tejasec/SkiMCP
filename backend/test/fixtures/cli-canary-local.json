@@ -1,0 +1,36 @@
+{
+  "summary": {
+    "totalTools": 1,
+    "totalFindings": 1,
+    "overallRisk": "low",
+    "riskScore": 5,
+    "manifestFingerprint": "sha256:3c1fc6b9d3b14c7217ef70782126f866f001d6c61b1c8137f3dca732dd6bb535"
+  },
+  "manifestFingerprint": "sha256:3c1fc6b9d3b14c7217ef70782126f866f001d6c61b1c8137f3dca732dd6bb535",
+  "toolFingerprints": {
+    "get_time": "sha256:40da464ed463754725a64f01869a7465f65fb8268b246dedd046343082f85d93"
+  },
+  "tools": [
+    {
+      "name": "get_time",
+      "description": "Get UTC time",
+      "inputSchema": {
+        "type": "object"
+      },
+      "toolFingerprint": "sha256:40da464ed463754725a64f01869a7465f65fb8268b246dedd046343082f85d93"
+    }
+  ],
+  "findings": [
+    {
+      "ruleId": "vague-description",
+      "severity": "medium",
+      "toolName": "get_time",
+      "title": "Vague or minimal tool description",
+      "description": "Tool description is very short (≤3 words), giving the LLM insufficient context for safe usage.",
+      "evidence": "description: \"Get UTC time\"",
+      "remediation": "Expand the description to explain purpose, expected inputs, side effects, and any access restrictions.",
+      "toolFingerprint": "sha256:40da464ed463754725a64f01869a7465f65fb8268b246dedd046343082f85d93"
+    }
+  ],
+  "scannedAt": "2026-12-17T15:48:55.992Z"
+}

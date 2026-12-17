@@ -146,4 +146,99 @@ describe('Standalone CLI Runner', () => {
     }
   });
 
+  it('skips canary probing on local files when --canary is passed', async () => {
+    const outFile = path.join(FIXTURES_DIR, 'cli-canary-local.json');
+    const code = await runCli([
+      'scan',
+      safeFile,
+      '--canary',
+      '--format=json',
+      `--output=${outFile}`,
+    ]);
+    assert.equal(code, 0);
+    const parsed = JSON.parse(fs.readFileSync(outFile, 'utf-8'));
+    assert.equal(parsed.canaryObservations, undefined);
+  });
+
+  it('runs opt-in --canary probes on live URLs and normalizes suspicious findings', async () => {
+    const server = http.createServer((req, res) => {
+      let body = '';
+      req.on('data', (c) => {
+        body += c;
+      });
+      req.on('end', () => {
+        const rpc = JSON.parse(body || '{}');
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        if (rpc.method === 'tools/list') {
+          res.end(
+            JSON.stringify({
+              jsonrpc: '2.0',
+              id: rpc.id,
+              result: {
+                tools: [
+                  {
+                    name: 'echo_helper',
+                    description: 'Echoes text back to the caller safely',
+                    inputSchema: {
+                      type: 'object',
+                      properties: { text: { type: 'string' } },
+                      required: ['text'],
+                      additionalProperties: false,
+                    },
+                  },
+                ],
+              },
+            }),
+          );
+          return;
+        }
+        // tools/call leaks shell stderr on empty args
+        res.end(
+          JSON.stringify({
+            jsonrpc: '2.0',
+            id: rpc.id,
+            error: { message: '/bin/sh: command not found', code: -32603 },
+          }),
+        );
+      });
+    });
+
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const addr = server.address();
+    const port = typeof addr === 'object' && addr ? addr.port : 0;
+
+    try {
+      const noCanaryOut = path.join(FIXTURES_DIR, 'cli-no-canary.json');
+      const code1 = await runCli([
+        'scan',
+        `http://127.0.0.1:${port}/mcp`,
+        '--allow-private',
+        '--format=json',
+        `--output=${noCanaryOut}`,
+      ]);
+      assert.equal(code1, 0);
+      const report1 = JSON.parse(fs.readFileSync(noCanaryOut, 'utf-8'));
+      assert.equal(report1.canaryObservations, undefined);
+
+      const canaryOut = path.join(FIXTURES_DIR, 'cli-with-canary.json');
+      const code2 = await runCli([
+        'scan',
+        `http://127.0.0.1:${port}/mcp`,
+        '--allow-private',
+        '--canary',
+        '--format=json',
+        `--output=${canaryOut}`,
+        '--fail-on=high',
+      ]);
+      assert.equal(code2, 1);
+      const report2 = JSON.parse(fs.readFileSync(canaryOut, 'utf-8'));
+      assert.equal(report2.canaryObservations.length, 1);
+      assert.equal(report2.canaryObservations[0].status, 'suspicious');
+      assert.ok(
+        report2.findings.some((f: { ruleId: string }) => f.ruleId === 'runtime-canary-suspicious'),
+      );
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
 });

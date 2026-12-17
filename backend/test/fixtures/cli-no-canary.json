@@ -1,0 +1,34 @@
+{
+  "summary": {
+    "totalTools": 1,
+    "totalFindings": 0,
+    "overallRisk": "low",
+    "riskScore": 0,
+    "manifestFingerprint": "sha256:29fab5c6e3b01d6500a023a015501b6e6ed5ddea05ee3cbc3a64df78f41008dc"
+  },
+  "manifestFingerprint": "sha256:29fab5c6e3b01d6500a023a015501b6e6ed5ddea05ee3cbc3a64df78f41008dc",
+  "toolFingerprints": {
+    "echo_helper": "sha256:c64dd1468988d2083f8418584450744940c04d15309a870258acb1f4f80cc0cb"
+  },
+  "tools": [
+    {
+      "name": "echo_helper",
+      "description": "Echoes text back to the caller safely",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "toolFingerprint": "sha256:c64dd1468988d2083f8418584450744940c04d15309a870258acb1f4f80cc0cb"
+    }
+  ],
+  "findings": [],
+  "scannedAt": "2026-12-17T15:48:56.001Z"
+}

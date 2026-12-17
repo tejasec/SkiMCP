@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { scanManifest, diffManifests, hardenManifest } from './scanner';
 import { fetchLiveMcpManifest } from './scanner/_urlFetcher';
+import { runCanaryProbes, canaryObservationsToFindings } from './scanner/_canary';
+import { _computeScore } from './scanner/_scorer';
 import type { Severity, Finding, ScanReport } from './scanner/types';
 import { symbols } from './symbols';
 
@@ -49,6 +51,7 @@ ${c.bold}OPTIONS:${c.reset}
   ${c.yellow}--format=<format>${c.reset}         Output format: table (default), json, markdown
   ${c.yellow}--output=<path>${c.reset}           Write output to file instead of stdout
   ${c.yellow}--include-prompts${c.reset}         Audit MCP resources and prompt templates for injection
+  ${c.yellow}--canary${c.reset}                  Run opt-in inert runtime canary probes on live URL scans
   ${c.yellow}--allow-private${c.reset}           Allow scanning localhost/private-network URLs (disables SSRF block)
   ${c.yellow}--ephemeral${c.reset}               Force stateless, offline-safe local mode (zero persistence/telemetry)
   ${c.yellow}--help, -h${c.reset}                Show this help message
@@ -122,6 +125,7 @@ export async function runCli(args: string[]): Promise<number> {
   const outputArg = args.find((a) => a.startsWith('--output='));
   const outputPath = outputArg ? outputArg.split('=')[1] : null;
   const includePrompts = args.includes('--include-prompts');
+  const enableCanary = args.includes('--canary');
   const allowPrivate = args.includes('--allow-private');
   const ephemeral = args.includes('--ephemeral');
   if (ephemeral) {
@@ -155,6 +159,37 @@ export async function runCli(args: string[]): Promise<number> {
     } catch (err) {
       console.error(`${c.red}Scan parsing error:${c.reset}`, err instanceof Error ? err.message : err);
       return 2;
+    }
+
+    if (enableCanary) {
+      if (!isHttpUrl(target)) {
+        console.warn(
+          `${c.yellow}Warning:${c.reset} --canary is only supported for live HTTP/HTTPS URL scans; skipping runtime canary probes for local file.`,
+        );
+      } else if (report.tools.length > 0) {
+        try {
+          const observations = await runCanaryProbes(target, report.tools, {
+            allowPrivate,
+            timeoutMs: 3000,
+            maxDurationMs: 10000,
+          });
+          report.canaryObservations = observations;
+          const canaryFindings = canaryObservationsToFindings(observations);
+          if (canaryFindings.length > 0) {
+            report.findings.push(...canaryFindings);
+            report.summary = _computeScore(
+              report.findings,
+              report.tools.length,
+              report.manifestFingerprint,
+            );
+          }
+        } catch (canaryErr) {
+          console.warn(
+            `${c.yellow}Warning:${c.reset} Runtime canary probes failed:`,
+            canaryErr instanceof Error ? canaryErr.message : canaryErr,
+          );
+        }
+      }
     }
 
     if (format === 'json') {
