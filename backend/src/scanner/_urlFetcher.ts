@@ -1,6 +1,6 @@
-import { resolveValidatedUrlForSsrf } from './_ssrf';
+import { resolveValidatedUrlForSsrf, type SsrfValidationOptions } from './_ssrf';
 import { openPinnedRequest, type PinnedResponse } from './_pinnedHttp';
-export { validateUrlForSsrf, resolveValidatedUrlForSsrf } from './_ssrf';
+export { validateUrlForSsrf, resolveValidatedUrlForSsrf, type SsrfValidationOptions } from './_ssrf';
 
 const REQUEST_TIMEOUT_MS = 10000;
 const MAX_BODY_BYTES = 1024 * 1024; // 1 MB cap
@@ -13,11 +13,12 @@ async function safeFetch(
   initialUrl: string,
   options: { method?: 'GET' | 'POST'; headers?: Record<string, string>; body?: string } = {},
   maxRedirects = 3,
+  ssrfOptions?: SsrfValidationOptions,
 ): Promise<PinnedResponse> {
   let currentUrl = initialUrl;
 
   for (let hop = 0; hop <= maxRedirects; hop++) {
-    const resolvedTarget = await resolveValidatedUrlForSsrf(currentUrl);
+    const resolvedTarget = await resolveValidatedUrlForSsrf(currentUrl, ssrfOptions);
 
     try {
       const res = await openPinnedRequest(resolvedTarget, {
@@ -51,13 +52,16 @@ async function safeFetch(
 /**
  * Fetch tools from a live MCP server via HTTP POST (JSON-RPC), HTTP GET, or SSE transport.
  */
-export async function fetchLiveMcpManifest(targetUrl: string): Promise<unknown> {
-  const { url: urlObj } = await resolveValidatedUrlForSsrf(targetUrl);
+export async function fetchLiveMcpManifest(
+  targetUrl: string,
+  ssrfOptions?: SsrfValidationOptions,
+): Promise<unknown> {
+  const { url: urlObj } = await resolveValidatedUrlForSsrf(targetUrl, ssrfOptions);
   const isSseUrl = urlObj.pathname.endsWith('/sse') || urlObj.searchParams.has('sse');
 
   if (isSseUrl) {
     try {
-      return await fetchViaSse(targetUrl);
+      return await fetchViaSse(targetUrl, ssrfOptions);
     } catch {
       // Fall through to JSON-RPC HTTP POST if SSE connection failed
     }
@@ -65,19 +69,24 @@ export async function fetchLiveMcpManifest(targetUrl: string): Promise<unknown> 
 
   // 1. Try standard JSON-RPC 2.0 "tools/list" request over HTTP POST
   try {
-    const postRes = await safeFetch(targetUrl, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        accept: 'application/json, text/event-stream',
+    const postRes = await safeFetch(
+      targetUrl,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+        },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/list',
+          params: {},
+        }),
       },
-      body: JSON.stringify({
-        jsonrpc: '2.0',
-        id: 1,
-        method: 'tools/list',
-        params: {},
-      }),
-    });
+      3,
+      ssrfOptions,
+    );
 
     const contentType = postRes.headers['content-type'] || '';
 
@@ -94,12 +103,17 @@ export async function fetchLiveMcpManifest(targetUrl: string): Promise<unknown> 
 
   // 2. Try HTTP GET (for servers exposing direct tools manifest or SSE on GET)
   try {
-    const getRes = await safeFetch(targetUrl, {
-      method: 'GET',
-      headers: {
-        accept: 'application/json, text/event-stream',
+    const getRes = await safeFetch(
+      targetUrl,
+      {
+        method: 'GET',
+        headers: {
+          accept: 'application/json, text/event-stream',
+        },
       },
-    });
+      3,
+      ssrfOptions,
+    );
 
     const contentType = getRes.headers['content-type'] || '';
 
@@ -130,13 +144,21 @@ export async function fetchLiveMcpManifest(targetUrl: string): Promise<unknown> 
  * 2. Receive `endpoint` event specifying the messages POST URL
  * 3. POST `tools/list` to that messages URL
  */
-async function fetchViaSse(sseUrl: string): Promise<unknown> {
-  const sseRes = await safeFetch(sseUrl, {
-    method: 'GET',
-    headers: {
-      accept: 'text/event-stream',
+async function fetchViaSse(
+  sseUrl: string,
+  ssrfOptions?: SsrfValidationOptions,
+): Promise<unknown> {
+  const sseRes = await safeFetch(
+    sseUrl,
+    {
+      method: 'GET',
+      headers: {
+        accept: 'text/event-stream',
+      },
     },
-  });
+    3,
+    ssrfOptions,
+  );
 
   if (!sseRes.ok) {
     sseRes.close();
@@ -195,20 +217,25 @@ async function fetchViaSse(sseUrl: string): Promise<unknown> {
   }
 
   if (endpointUrl) {
-    await resolveValidatedUrlForSsrf(endpointUrl);
+    await resolveValidatedUrlForSsrf(endpointUrl, ssrfOptions);
 
-    const postRes = await safeFetch(endpointUrl, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
+    const postRes = await safeFetch(
+      endpointUrl,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/list',
+          params: {},
+        }),
       },
-      body: JSON.stringify({
-        jsonrpc: '2.0',
-        id: 1,
-        method: 'tools/list',
-        params: {},
-      }),
-    });
+      3,
+      ssrfOptions,
+    );
 
     if (postRes.ok) {
       return await postRes.readJson(MAX_BODY_BYTES);

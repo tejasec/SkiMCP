@@ -98,6 +98,11 @@ export interface ResolvedSafeTarget {
   family: 4 | 6;
 }
 
+export interface SsrfValidationOptions {
+  allowLoopbackForTesting?: boolean;
+  allowPrivate?: boolean;
+}
+
 /**
  * Resolve and validate a target URL against SSRF attacks, returning the
  * pinned safe IP address and address family to eliminate DNS-rebinding TOCTOU.
@@ -106,7 +111,7 @@ export interface ResolvedSafeTarget {
  */
 export async function resolveValidatedUrlForSsrf(
   targetUrl: string,
-  options?: { allowLoopbackForTesting?: boolean },
+  options?: SsrfValidationOptions,
 ): Promise<ResolvedSafeTarget> {
   let parsed: URL;
   try {
@@ -115,7 +120,9 @@ export async function resolveValidatedUrlForSsrf(
     throw `Invalid URL: "${targetUrl}". Expected a valid HTTP or HTTPS URL.`;
   }
 
+  const allowPrivate = Boolean(options?.allowPrivate);
   const allowLoopback =
+    allowPrivate ||
     options?.allowLoopbackForTesting ||
     process.env.ALLOW_LOOPBACK_TESTING === 'true';
 
@@ -142,6 +149,13 @@ export async function resolveValidatedUrlForSsrf(
   // 3. If hostname is an IP literal, validate directly
   const ipVersion = net.isIP(cleanHost);
   if (ipVersion) {
+    if (allowPrivate) {
+      return {
+        url: parsed,
+        address: cleanHost,
+        family: ipVersion === 6 ? 6 : 4,
+      };
+    }
     if (allowLoopback && (cleanHost === '127.0.0.1' || cleanHost === '::1')) {
       return {
         url: parsed,
@@ -169,15 +183,17 @@ export async function resolveValidatedUrlForSsrf(
       throw `DNS resolution failed for host "${hostname}".`;
     }
 
-    for (const record of addresses) {
-      if (allowLoopback && (record.address === '127.0.0.1' || record.address === '::1')) {
-        continue;
-      }
-      if (record.family === 4 && isPrivateIPv4(record.address)) {
-        throw `SSRF Protection: Host "${hostname}" resolves to private/loopback IP "${record.address}", which is forbidden.`;
-      }
-      if (record.family === 6 && isPrivateIPv6(record.address)) {
-        throw `SSRF Protection: Host "${hostname}" resolves to private/loopback IPv6 "${record.address}", which is forbidden.`;
+    if (!allowPrivate) {
+      for (const record of addresses) {
+        if (allowLoopback && (record.address === '127.0.0.1' || record.address === '::1')) {
+          continue;
+        }
+        if (record.family === 4 && isPrivateIPv4(record.address)) {
+          throw `SSRF Protection: Host "${hostname}" resolves to private/loopback IP "${record.address}", which is forbidden.`;
+        }
+        if (record.family === 6 && isPrivateIPv6(record.address)) {
+          throw `SSRF Protection: Host "${hostname}" resolves to private/loopback IPv6 "${record.address}", which is forbidden.`;
+        }
       }
     }
 
