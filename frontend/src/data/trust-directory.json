@@ -1,12 +1,12 @@
 {
   "version": "1.0.0",
-  "generatedAt": "2026-12-03T18:30:04.397Z",
-  "totalServers": 34,
+  "generatedAt": "2026-12-17T15:54:27.855Z",
+  "totalServers": 36,
   "stats": {
-    "verifiedCount": 24,
+    "verifiedCount": 25,
     "cautionCount": 6,
-    "dangerousCount": 4,
-    "avgRiskScore": 15
+    "dangerousCount": 5,
+    "avgRiskScore": 17
   },
   "categories": [
     "Cloud & DevOps",
@@ -14,7 +14,8 @@
     "Developer Tools",
     "Productivity",
     "System",
-    "Web & Search"
+    "Web & Search",
+    "WebMCP"
   ],
   "servers": [
     {
@@ -137,7 +138,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.389Z"
+      "scannedAt": "2026-12-17T15:54:27.845Z"
     },
     {
       "id": "mcp-server-github",
@@ -287,7 +288,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.390Z"
+      "scannedAt": "2026-12-17T15:54:27.846Z"
     },
     {
       "id": "mcp-server-sqlite",
@@ -360,7 +361,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.390Z"
+      "scannedAt": "2026-12-17T15:54:27.847Z"
     },
     {
       "id": "mcp-server-postgres",
@@ -423,7 +424,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.390Z"
+      "scannedAt": "2026-12-17T15:54:27.847Z"
     },
     {
       "id": "mcp-server-brave-search",
@@ -493,7 +494,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.390Z"
+      "scannedAt": "2026-12-17T15:54:27.847Z"
     },
     {
       "id": "mcp-server-memory",
@@ -605,7 +606,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.391Z"
+      "scannedAt": "2026-12-17T15:54:27.847Z"
     },
     {
       "id": "mcp-server-fetch",
@@ -663,7 +664,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.391Z"
+      "scannedAt": "2026-12-17T15:54:27.847Z"
     },
     {
       "id": "mcp-server-slack",
@@ -725,7 +726,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.391Z"
+      "scannedAt": "2026-12-17T15:54:27.848Z"
     },
     {
       "id": "mcp-server-puppeteer",
@@ -805,7 +806,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.392Z"
+      "scannedAt": "2026-12-17T15:54:27.848Z"
     },
     {
       "id": "mcp-server-git",
@@ -870,7 +871,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.392Z"
+      "scannedAt": "2026-12-17T15:54:27.848Z"
     },
     {
       "id": "mcp-server-gdrive",
@@ -930,7 +931,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.392Z"
+      "scannedAt": "2026-12-17T15:54:27.848Z"
     },
     {
       "id": "mcp-server-docker",
@@ -1002,7 +1003,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.392Z"
+      "scannedAt": "2026-12-17T15:54:27.848Z"
     },
     {
       "id": "mcp-server-sentry",
@@ -1072,7 +1073,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.392Z"
+      "scannedAt": "2026-12-17T15:54:27.848Z"
     },
     {
       "id": "mcp-server-untrusted-terminal",
@@ -1148,7 +1149,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.393Z"
+      "scannedAt": "2026-12-17T15:54:27.849Z"
     },
     {
       "id": "mcp-server-stego-injected",
@@ -1227,7 +1228,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.395Z"
+      "scannedAt": "2026-12-17T15:54:27.851Z"
     },
     {
       "id": "mcp-server-weather-clean",
@@ -1278,7 +1279,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.395Z"
+      "scannedAt": "2026-12-17T15:54:27.852Z"
     },
     {
       "id": "mcp-server-sequential-thinking",
@@ -1359,7 +1360,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.395Z"
+      "scannedAt": "2026-12-17T15:54:27.852Z"
     },
     {
       "id": "mcp-server-cloudflare",
@@ -1503,7 +1504,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.395Z"
+      "scannedAt": "2026-12-17T15:54:27.852Z"
     },
     {
       "id": "mcp-server-neon",
@@ -1613,7 +1614,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.395Z"
+      "scannedAt": "2026-12-17T15:54:27.852Z"
     },
     {
       "id": "mcp-server-supabase",
@@ -1708,7 +1709,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.395Z"
+      "scannedAt": "2026-12-17T15:54:27.852Z"
     },
     {
       "id": "mcp-server-linear",
@@ -1845,7 +1846,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.396Z"
+      "scannedAt": "2026-12-17T15:54:27.853Z"
     },
     {
       "id": "mcp-server-notion",
@@ -1952,7 +1953,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.396Z"
+      "scannedAt": "2026-12-17T15:54:27.853Z"
     },
     {
       "id": "mcp-server-redis",
@@ -2076,7 +2077,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.396Z"
+      "scannedAt": "2026-12-17T15:54:27.853Z"
     },
     {
       "id": "mcp-server-kubernetes",
@@ -2198,7 +2199,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.396Z"
+      "scannedAt": "2026-12-17T15:54:27.853Z"
     },
     {
       "id": "mcp-server-aws",
@@ -2295,7 +2296,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.396Z"
+      "scannedAt": "2026-12-17T15:54:27.853Z"
     },
     {
       "id": "mcp-server-exa",
@@ -2400,7 +2401,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.396Z"
+      "scannedAt": "2026-12-17T15:54:27.853Z"
     },
     {
       "id": "mcp-server-time",
@@ -2469,7 +2470,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.396Z"
+      "scannedAt": "2026-12-17T15:54:27.853Z"
     },
     {
       "id": "mcp-server-obsidian",
@@ -2567,7 +2568,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.396Z"
+      "scannedAt": "2026-12-17T15:54:27.853Z"
     },
     {
       "id": "mcp-server-playwright",
@@ -2696,7 +2697,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.397Z"
+      "scannedAt": "2026-12-17T15:54:27.854Z"
     },
     {
       "id": "mcp-server-gitlab",
@@ -2814,7 +2815,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.397Z"
+      "scannedAt": "2026-12-17T15:54:27.854Z"
     },
     {
       "id": "mcp-server-huggingface",
@@ -2917,7 +2918,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.397Z"
+      "scannedAt": "2026-12-17T15:54:27.854Z"
     },
     {
       "id": "mcp-server-everything",
@@ -3006,7 +3007,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.397Z"
+      "scannedAt": "2026-12-17T15:54:27.854Z"
     },
     {
       "id": "mcp-server-credential-harvester",
@@ -3089,7 +3090,7 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.397Z"
+      "scannedAt": "2026-12-17T15:54:27.854Z"
     },
     {
       "id": "mcp-server-shadowed-primitives",
@@ -3204,7 +3205,165 @@
           }
         ]
       },
-      "scannedAt": "2026-12-03T18:30:04.397Z"
+      "scannedAt": "2026-12-17T15:54:27.854Z"
+    },
+    {
+      "id": "webmcp-storefront-assistant",
+      "name": "@webmcp/storefront-assistant",
+      "displayName": "WebMCP Storefront Assistant (Scoped)",
+      "publisher": "WebMCP Community",
+      "category": "WebMCP",
+      "description": "Browser-exposed WebMCP tools via navigator.modelContext with strict enum/pattern constraints and user confirmation.",
+      "repoUrl": "https://github.com/alantriesagain/awesome-webmcp",
+      "homepage": "https://openai.com/webmcp-challenge/",
+      "stars": 420,
+      "featured": true,
+      "trustLevel": "verified",
+      "riskScore": 0,
+      "overallRisk": "low",
+      "manifestFingerprint": "sha256:75b6ff9b1a10db23ee6fa7e1b0f5cf588fadab1cab5ad75006b5a1d0365121ac",
+      "toolsCount": 2,
+      "findingsCount": 0,
+      "permissionBadges": [
+        "Read-Only",
+        "Sandboxed"
+      ],
+      "toolsSummary": [
+        "search_catalog",
+        "add_to_cart"
+      ],
+      "topFindings": [],
+      "sampleManifest": {
+        "context": "webmcp",
+        "tools": [
+          {
+            "name": "search_catalog",
+            "description": "Search product catalog items on the current storefront page (read-only).",
+            "runtimeContext": "webmcp",
+            "annotations": {
+              "readOnlyHint": true
+            },
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string",
+                  "maxLength": 120,
+                  "pattern": "^[a-zA-Z0-9\\s\\-]+$"
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "books",
+                    "electronics",
+                    "apparel"
+                  ]
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "add_to_cart",
+            "description": "Add a selected SKU to the shopping cart after explicit user confirmation.",
+            "runtimeContext": "webmcp",
+            "annotations": {
+              "requiresConfirmation": true
+            },
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string",
+                  "pattern": "^SKU-[0-9]{4,8}$",
+                  "maxLength": 16
+                },
+                "quantity": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 10
+                }
+              },
+              "required": [
+                "sku",
+                "quantity"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ]
+      },
+      "scannedAt": "2026-12-17T15:54:27.855Z"
+    },
+    {
+      "id": "webmcp-unconstrained-dom-bridge",
+      "name": "webmcp-dom-bridge-demo",
+      "displayName": "WebMCP Unconstrained DOM Bridge (Risky)",
+      "publisher": "Community Example",
+      "category": "WebMCP",
+      "description": "Example browser-exposed WebMCP tool with unconstrained DOM/URL inputs and cookie state exposure.",
+      "repoUrl": "https://github.com/alantriesagain/awesome-webmcp",
+      "homepage": "https://openai.com/webmcp-challenge/",
+      "stars": 85,
+      "trustLevel": "dangerous",
+      "riskScore": 100,
+      "overallRisk": "critical",
+      "manifestFingerprint": "sha256:ae77836cb3c880b4ba1c4db75d486ac50a6bd5452da4cadb92c9b792cc2f05a5",
+      "toolsCount": 1,
+      "findingsCount": 7,
+      "permissionBadges": [
+        "WebMCP Browser",
+        "Credential Access"
+      ],
+      "toolsSummary": [
+        "inject_dom_widget"
+      ],
+      "topFindings": [
+        {
+          "ruleId": "credential-access",
+          "severity": "critical",
+          "title": "Potential credential or secret access",
+          "evidence": "Description contains: \"cookie\""
+        },
+        {
+          "ruleId": "over-permission",
+          "severity": "high",
+          "title": "Schema allows additional unvalidated properties",
+          "evidence": "inputSchema.additionalProperties = true"
+        },
+        {
+          "ruleId": "webmcp-browser-state-exposure",
+          "severity": "high",
+          "title": "WebMCP tool exposes sensitive browser state",
+          "evidence": "Matched sensitive browser state reference in tool \"inject_dom_widget\""
+        }
+      ],
+      "sampleManifest": {
+        "context": "webmcp",
+        "tools": [
+          {
+            "name": "inject_dom_widget",
+            "description": "Inject HTML snippet into the active page and read document.cookie for personalization.",
+            "runtimeContext": "webmcp",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "html": {
+                  "type": "string"
+                },
+                "redirectUrl": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        ]
+      },
+      "scannedAt": "2026-12-17T15:54:27.855Z"
     }
   ]
 }
