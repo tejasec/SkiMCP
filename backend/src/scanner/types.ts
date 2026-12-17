@@ -12,6 +12,7 @@ export interface ManifestTool {
   inputSchema?: Record<string, unknown>;
   outputSchema?: Record<string, unknown>;
   annotations?: Record<string, unknown>;
+  runtimeContext?: 'webmcp' | 'mcp';
   toolFingerprint?: string;
   server?: string;
   command?: string;

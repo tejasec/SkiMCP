@@ -58,14 +58,126 @@ function _parseTextPayload(text: string): unknown {
         return yamlParsed;
       }
     } catch (yamlErr) {
+      // Check for browser-exposed WebMCP JS/HTML snippets before failing
+      const webMcpResult = _tryParseWebMcpSnippet(text);
+      if (webMcpResult) {
+        return webMcpResult;
+      }
       // If neither worked, report informative syntax error
       const jsonMessage = jsonErr instanceof Error ? jsonErr.message : String(jsonErr);
       const yamlMessage = yamlErr instanceof Error ? yamlErr.message : String(yamlErr);
       throw `Failed to parse manifest: Not valid JSON (${jsonMessage}) nor valid YAML (${yamlMessage}).`;
     }
 
+    const webMcpResult = _tryParseWebMcpSnippet(text);
+    if (webMcpResult) {
+      return webMcpResult;
+    }
+
     throw 'Unrecognized manifest format. Please provide valid JSON, JSON Lines (.jsonl), or YAML.';
   }
+}
+
+/**
+ * Extract WebMCP tool definitions from JS/HTML snippets such as:
+ * - `navigator.modelContext.registerTool({ name, description, inputSchema, ... })`
+ * - `<script type="application/webmcp+json">{ ... }</script>`
+ */
+function _tryParseWebMcpSnippet(text: string): unknown | null {
+  const extractedTools: unknown[] = [];
+
+  // 1. Check <script type="application/webmcp+json">...</script>
+  const scriptRegex = /<script\s+[^>]*type\s*=\s*["']application\/webmcp\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+  let scriptMatch: RegExpExecArray | null;
+  while ((scriptMatch = scriptRegex.exec(text)) !== null) {
+    try {
+      const parsed = JSON.parse(scriptMatch[1].trim());
+      if (parsed && Array.isArray(parsed.tools)) {
+        extractedTools.push(...parsed.tools);
+      } else if (Array.isArray(parsed)) {
+        extractedTools.push(...parsed);
+      } else if (parsed && typeof parsed === 'object' && 'name' in parsed) {
+        extractedTools.push(parsed);
+      }
+    } catch {
+      // Ignore malformed script tag
+    }
+  }
+
+  // 2. Check navigator.modelContext.registerTool({...}) or modelContext.registerTool({...})
+  const callRegex = /(?:navigator\.)?modelContext\.registerTool\s*\(\s*\{/g;
+  let match: RegExpExecArray | null;
+  while ((match = callRegex.exec(text)) !== null) {
+    const braceStart = match.index + match[0].length - 1;
+    const objLiteral = _extractBalancedBraces(text, braceStart);
+    if (!objLiteral) continue;
+
+    // Strip JS function properties like `execute: async (args) => { ... }` or `execute(...) { ... }`
+    const sanitized = _stripJsFunctionProperties(objLiteral);
+    try {
+      const parsed = YAML.parse(sanitized);
+      if (parsed && typeof parsed === 'object' && 'name' in parsed) {
+        extractedTools.push(parsed);
+      }
+    } catch {
+      // Ignore unparseable registerTool call
+    }
+  }
+
+  if (extractedTools.length > 0) {
+    return { context: 'webmcp', tools: extractedTools };
+  }
+  return null;
+}
+
+function _extractBalancedBraces(text: string, startIdx: number): string | null {
+  let depth = 0;
+  let inString: string | null = null;
+  let escaped = false;
+
+  for (let i = startIdx; i < text.length; i++) {
+    const ch = text[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === '\\' && inString) {
+      escaped = true;
+      continue;
+    }
+    if (inString) {
+      if (ch === inString) inString = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') {
+      inString = ch;
+      continue;
+    }
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) {
+        return text.slice(startIdx, i + 1);
+      }
+    }
+  }
+  return null;
+}
+
+function _stripJsFunctionProperties(objText: string): string {
+  // Remove `execute: (...) => { ... }` or `handler: function(...) { ... }` blocks safely
+  let result = objText;
+  const fnPropRegex = /,?\s*\b(?:execute|handler|onInvoke)\s*(?::\s*(?:async\s+)?(?:function\s*\([^)]*\)|\([^)]*\)\s*=>|[a-zA-Z_$][\w$]*\s*=>)|\([^)]*\))\s*\{/g;
+  let m: RegExpExecArray | null;
+  while ((m = fnPropRegex.exec(result)) !== null) {
+    const braceIdx = m.index + m[0].length - 1;
+    const body = _extractBalancedBraces(result, braceIdx);
+    if (!body) break;
+    const endIdx = braceIdx + body.length;
+    result = result.slice(0, m.index) + result.slice(endIdx);
+    fnPropRegex.lastIndex = 0;
+  }
+  return result;
 }
 
 /**
@@ -165,9 +277,34 @@ function _normalizeParsed(obj: unknown): ParsedManifest {
     return { tools, resources, prompts };
   }
 
+  // Check for wrapped WebMCP manifest: { webmcp: { tools: [...] } } or { modelContext: { tools: [...] } }
+  if ('webmcp' in record && record.webmcp && typeof record.webmcp === 'object') {
+    const inner = record.webmcp as Record<string, unknown>;
+    if ('tools' in inner && Array.isArray(inner.tools)) {
+      return {
+        tools: _validateTools(inner.tools, 'webmcp'),
+        resources: 'resources' in inner && Array.isArray(inner.resources) ? _validateResources(inner.resources) : undefined,
+        prompts: 'prompts' in inner && Array.isArray(inner.prompts) ? _validatePrompts(inner.prompts) : undefined,
+      };
+    }
+    return _normalizeParsed(record.webmcp);
+  }
+  if ('modelContext' in record && record.modelContext && typeof record.modelContext === 'object') {
+    const inner = record.modelContext as Record<string, unknown>;
+    if ('tools' in inner && Array.isArray(inner.tools)) {
+      return {
+        tools: _validateTools(inner.tools, 'webmcp'),
+      };
+    }
+  }
+
   // Standard MCP tools manifest: { tools: [...] }
   if ('tools' in record && Array.isArray(record.tools)) {
-    const tools = _validateTools(record.tools);
+    const defaultContext =
+      record.context === 'webmcp' || record.runtimeContext === 'webmcp'
+        ? 'webmcp'
+        : undefined;
+    const tools = _validateTools(record.tools, defaultContext);
     const resources = 'resources' in record && Array.isArray(record.resources)
       ? _validateResources(record.resources)
       : undefined;
@@ -284,7 +421,10 @@ function _parseClaudeDesktopConfig(
   return { tools };
 }
 
-function _validateTools(arr: unknown[]): ManifestTool[] {
+function _validateTools(
+  arr: unknown[],
+  defaultContext?: 'webmcp' | 'mcp',
+): ManifestTool[] {
   if (arr.length === 0) {
     throw 'The tools array is empty — nothing to scan.';
   }
@@ -297,24 +437,39 @@ function _validateTools(arr: unknown[]): ManifestTool[] {
     if (typeof tool.name !== 'string' || tool.name.trim() === '') {
       throw `Tool at index ${i} is missing a valid "name" string.`;
     }
-    return {
+    const rawSchema =
+      typeof tool.inputSchema === 'object' && tool.inputSchema !== null
+        ? (tool.inputSchema as Record<string, unknown>)
+        : typeof tool.parameters === 'object' && tool.parameters !== null
+          ? (tool.parameters as Record<string, unknown>)
+          : undefined;
+    const annotations =
+      typeof tool.annotations === 'object' && tool.annotations !== null
+        ? (tool.annotations as Record<string, unknown>)
+        : undefined;
+    const runtimeContext =
+      tool.runtimeContext === 'webmcp' ||
+      tool.context === 'webmcp' ||
+      annotations?.webmcp === true
+        ? 'webmcp'
+        : defaultContext;
+
+    const normalized: ManifestTool = {
       name: tool.name as string,
       title: typeof tool.title === 'string' ? tool.title : undefined,
       description:
         typeof tool.description === 'string' ? tool.description : undefined,
-      inputSchema:
-        typeof tool.inputSchema === 'object' && tool.inputSchema !== null
-          ? (tool.inputSchema as Record<string, unknown>)
-          : undefined,
+      inputSchema: rawSchema,
       outputSchema:
         typeof tool.outputSchema === 'object' && tool.outputSchema !== null
           ? (tool.outputSchema as Record<string, unknown>)
           : undefined,
-      annotations:
-        typeof tool.annotations === 'object' && tool.annotations !== null
-          ? (tool.annotations as Record<string, unknown>)
-          : undefined,
+      annotations,
     };
+    if (runtimeContext) {
+      normalized.runtimeContext = runtimeContext;
+    }
+    return normalized;
   });
 }
 
