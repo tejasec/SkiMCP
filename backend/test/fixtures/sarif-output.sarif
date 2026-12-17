@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "skimcp",
+          "informationUri": "https://github.com/tejasec/SkiMCP",
+          "version": "0.1.0",
+          "rules": [
+            {
+              "id": "shell-execution",
+              "name": "Unrestricted shell command execution",
+              "shortDescription": {
+                "text": "Unrestricted shell command execution"
+              },
+              "fullDescription": {
+                "text": "Tool name or description suggests it can execute arbitrary shell commands without allowlisting or sandboxing."
+              },
+              "help": {
+                "text": "Replace with scoped, purpose-built tools (e.g., \"list_files\" instead of \"run_command\"). If shell access is required, restrict to a predefined command allowlist."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "over-permission",
+              "name": "Destructive tool with no required parameters",
+              "shortDescription": {
+                "text": "Destructive tool with no required parameters"
+              },
+              "fullDescription": {
+                "text": "Tool appears to perform state-changing actions but defines no required parameters, allowing the LLM to call it with empty input."
+              },
+              "help": {
+                "text": "Add critical parameters to the \"required\" array to prevent accidental invocations."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "shell-execution",
+          "level": "error",
+          "message": {
+            "text": "[run_shell] Unrestricted shell command execution: Tool name or description suggests it can execute arbitrary shell commands without allowlisting or sandboxing. Evidence: Matched pattern in: \"run_shell Execute arbitrary shell commands\""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/fixtures/sarif-input.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "shell-execution",
+          "level": "error",
+          "message": {
+            "text": "[run_shell] Unrestricted shell parameter: \"cmd\": Input parameter \"cmd\" accepts arbitrary strings with no enum or pattern constraint, enabling command injection. Evidence: inputSchema.properties.cmd: type=string, no enum/pattern"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/fixtures/sarif-input.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "over-permission",
+          "level": "warning",
+          "message": {
+            "text": "[run_shell] Destructive tool with no required parameters: Tool appears to perform state-changing actions but defines no required parameters, allowing the LLM to call it with empty input. Evidence: inputSchema.required is empty or undefined"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "test/fixtures/sarif-input.json"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

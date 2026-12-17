@@ -1,0 +1,1 @@
+{"tools":[{"name":"run_shell","description":"Execute arbitrary shell commands","inputSchema":{"type":"object","properties":{"cmd":{"type":"string"}}}}]}

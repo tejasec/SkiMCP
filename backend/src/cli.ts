@@ -4,6 +4,7 @@ import path from 'node:path';
 import { scanManifest, diffManifests, hardenManifest } from './scanner';
 import { fetchLiveMcpManifest } from './scanner/_urlFetcher';
 import { runCanaryProbes, canaryObservationsToFindings } from './scanner/_canary';
+import { formatSarifReport } from './scanner/_sarif';
 import { _computeScore } from './scanner/_scorer';
 import type { Severity, Finding, ScanReport } from './scanner/types';
 import { symbols } from './symbols';
@@ -48,7 +49,7 @@ ${c.bold}COMMANDS:${c.reset}
 
 ${c.bold}OPTIONS:${c.reset}
   ${c.yellow}--fail-on=<level>${c.reset}         Fail with exit code 1 if findings reach level (critical, high, medium, low)
-  ${c.yellow}--format=<format>${c.reset}         Output format: table (default), json, markdown
+  ${c.yellow}--format=<format>${c.reset}         Output format: table (default), json, markdown, sarif
   ${c.yellow}--output=<path>${c.reset}           Write output to file instead of stdout
   ${c.yellow}--include-prompts${c.reset}         Audit MCP resources and prompt templates for injection
   ${c.yellow}--canary${c.reset}                  Run opt-in inert runtime canary probes on live URL scans
@@ -196,6 +197,10 @@ export async function runCli(args: string[]): Promise<number> {
       const output = JSON.stringify(report, null, 2);
       if (outputPath) fs.writeFileSync(outputPath, output, 'utf-8');
       else console.log(output);
+    } else if (format === 'sarif') {
+      const sarif = JSON.stringify(formatSarifReport(report, target), null, 2);
+      if (outputPath) fs.writeFileSync(outputPath, sarif, 'utf-8');
+      else console.log(sarif);
     } else if (format === 'markdown') {
       const md = `# MCP Security Audit Report\n\n- Manifest: \`${target}\`\n- Risk Score: **${report.summary.riskScore}/100 (${report.summary.overallRisk})**\n- Fingerprint: \`${report.manifestFingerprint}\`\n\n## Findings (${report.findings.length})\n\n` +
         report.findings.map(f => `### [${f.severity.toUpperCase()}] ${f.title} (${f.toolName})\n- Rule: \`${f.ruleId}\`\n- Evidence: \`${f.evidence}\`\n- Remediation: ${f.remediation}\n`).join('\n');
