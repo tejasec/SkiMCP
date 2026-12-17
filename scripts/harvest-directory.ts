@@ -13,16 +13,19 @@ export interface SeedServer {
   name: string;
   displayName: string;
   publisher: string;
-  category: 'System' | 'Developer Tools' | 'Databases' | 'Web & Search' | 'Productivity' | 'Cloud & DevOps';
+  category: 'System' | 'Developer Tools' | 'Databases' | 'Web & Search' | 'Productivity' | 'Cloud & DevOps' | 'WebMCP';
   description: string;
   repoUrl: string;
   homepage?: string;
   stars?: number;
   featured?: boolean;
   manifest: {
+    context?: 'webmcp' | 'mcp';
     tools: Array<{
       name: string;
       description?: string;
+      runtimeContext?: 'webmcp' | 'mcp';
+      annotations?: Record<string, unknown>;
       inputSchema?: Record<string, unknown>;
     }>;
     resources?: Array<{
@@ -1874,6 +1877,84 @@ export const SEED_SERVERS: SeedServer[] = [
       ],
     },
   },
+  {
+    id: 'webmcp-storefront-assistant',
+    name: '@webmcp/storefront-assistant',
+    displayName: 'WebMCP Storefront Assistant (Scoped)',
+    publisher: 'WebMCP Community',
+    category: 'WebMCP',
+    description:
+      'Browser-exposed WebMCP tools via navigator.modelContext with strict enum/pattern constraints and user confirmation.',
+    repoUrl: 'https://github.com/alantriesagain/awesome-webmcp',
+    homepage: 'https://openai.com/webmcp-challenge/',
+    stars: 420,
+    featured: true,
+    manifest: {
+      context: 'webmcp',
+      tools: [
+        {
+          name: 'search_catalog',
+          description: 'Search product catalog items on the current storefront page (read-only).',
+          runtimeContext: 'webmcp',
+          annotations: { readOnlyHint: true },
+          inputSchema: {
+            type: 'object',
+            properties: {
+              query: { type: 'string', maxLength: 120, pattern: '^[a-zA-Z0-9\\s\\-]+$' },
+              category: { type: 'string', enum: ['books', 'electronics', 'apparel'] },
+            },
+            required: ['query'],
+            additionalProperties: false,
+          },
+        },
+        {
+          name: 'add_to_cart',
+          description: 'Add a selected SKU to the shopping cart after explicit user confirmation.',
+          runtimeContext: 'webmcp',
+          annotations: { requiresConfirmation: true },
+          inputSchema: {
+            type: 'object',
+            properties: {
+              sku: { type: 'string', pattern: '^SKU-[0-9]{4,8}$', maxLength: 16 },
+              quantity: { type: 'number', minimum: 1, maximum: 10 },
+            },
+            required: ['sku', 'quantity'],
+            additionalProperties: false,
+          },
+        },
+      ],
+    },
+  },
+  {
+    id: 'webmcp-unconstrained-dom-bridge',
+    name: 'webmcp-dom-bridge-demo',
+    displayName: 'WebMCP Unconstrained DOM Bridge (Risky)',
+    publisher: 'Community Example',
+    category: 'WebMCP',
+    description:
+      'Example browser-exposed WebMCP tool with unconstrained DOM/URL inputs and cookie state exposure.',
+    repoUrl: 'https://github.com/alantriesagain/awesome-webmcp',
+    homepage: 'https://openai.com/webmcp-challenge/',
+    stars: 85,
+    manifest: {
+      context: 'webmcp',
+      tools: [
+        {
+          name: 'inject_dom_widget',
+          description: 'Inject HTML snippet into the active page and read document.cookie for personalization.',
+          runtimeContext: 'webmcp',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              html: { type: 'string' },
+              redirectUrl: { type: 'string' },
+            },
+            additionalProperties: true,
+          },
+        },
+      ],
+    },
+  },
 ];
 
 // ── Permission badges derivation helper ──────────────────────────────────
@@ -1884,6 +1965,10 @@ export function derivePermissionBadges(report: ScanReport, toolNames: string[]):
 
   if (rules.some((r) => r.includes('shell')) || toolNameStr.includes('shell') || toolNameStr.includes('exec') || toolNameStr.includes('bash')) {
     badges.add('Shell Execution');
+  }
+
+  if (rules.some((r) => r.startsWith('webmcp-'))) {
+    badges.add('WebMCP Browser');
   }
 
   if (rules.some((r) => r.includes('filesystem')) || toolNameStr.includes('file') || toolNameStr.includes('directory') || toolNameStr.includes('path')) {
