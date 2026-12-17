@@ -55,6 +55,16 @@ Open [skimcp.vercel.app](https://skimcp.vercel.app/) to scan URLs or pasted mani
 
 Run directly with `npx` or install globally (`npm install -g skimcp`), requiring Node.js `>= 20`:
 
+Or install from **GitHub Packages** (`@tejasec/skimcp`) or a **GitHub Release** tarball:
+
+```bash
+# Install from GitHub Packages (requires @tejasec:registry=https://npm.pkg.github.com in ~/.npmrc)
+npm install -g @tejasec/skimcp --registry=https://npm.pkg.github.com
+
+# Or install directly from a GitHub Release tarball (no registry auth required)
+npm install -g https://github.com/tejasec/SkiMCP/releases/download/v0.1.0/skimcp-0.1.0.tgz
+```
+
 ```bash
 # Audit a Claude Desktop config and fail CI if findings reach high or critical
 npx skimcp scan ./claude_desktop_config.json --fail-on=high

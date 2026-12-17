@@ -1,0 +1,65 @@
+name: Publish to GitHub Packages & Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  publish-github-package:
+    name: Publish @tejasec/skimcp to GitHub Packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@tejasec'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build CLI and assets
+        run: npm run build
+
+      - name: Set scoped package name for GitHub Packages
+        run: npm pkg set name=@tejasec/skimcp
+
+      - name: Publish to GitHub Packages
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  create-github-release:
+    name: Create GitHub Release with Tarball
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install, build, and pack tarball
+        run: |
+          npm ci
+          npm run build
+          npm pack
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" ./skimcp-*.tgz \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes
