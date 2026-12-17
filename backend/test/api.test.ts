@@ -1,5 +1,6 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert';
+import http from 'node:http';
 import type { Server } from 'node:http';
 import app from '../src/app';
 
@@ -187,6 +188,84 @@ tools:
       assert.strictEqual(res.status, 400);
       const body = await res.json();
       assert.strictEqual(body.error, 'invalid_request');
+    });
+
+    it('supports opt-in canary probing on POST /api/scan-url and defaults to disabled', async () => {
+      const mcpServer = http.createServer((req, res) => {
+        let raw = '';
+        req.on('data', (c) => {
+          raw += c;
+        });
+        req.on('end', () => {
+          const rpc = JSON.parse(raw || '{}');
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          if (rpc.method === 'tools/list') {
+            res.end(
+              JSON.stringify({
+                jsonrpc: '2.0',
+                id: rpc.id,
+                result: {
+                  tools: [
+                    {
+                      name: 'status_check',
+                      description: 'Checks service health cleanly',
+                      inputSchema: {
+                        type: 'object',
+                        properties: { target: { type: 'string' } },
+                        additionalProperties: false,
+                      },
+                    },
+                  ],
+                },
+              }),
+            );
+            return;
+          }
+          res.end(
+            JSON.stringify({
+              jsonrpc: '2.0',
+              id: rpc.id,
+              error: { message: '/bin/sh: syntax error near unexpected token', code: -32603 },
+            }),
+          );
+        });
+      });
+
+      await new Promise<void>((resolve) => mcpServer.listen(0, '127.0.0.1', resolve));
+      const mcpAddr = mcpServer.address();
+      const mcpPort = typeof mcpAddr === 'object' && mcpAddr ? mcpAddr.port : 0;
+      const prevAllow = process.env.ALLOW_LOOPBACK_TESTING;
+      process.env.ALLOW_LOOPBACK_TESTING = 'true';
+
+      try {
+        // Default: canary disabled
+        const resOff = await fetch(`${baseUrl}/api/scan-url`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ url: `http://127.0.0.1:${mcpPort}/mcp` }),
+        });
+        assert.strictEqual(resOff.status, 200);
+        const bodyOff = await resOff.json();
+        assert.strictEqual(bodyOff.canaryObservations, undefined);
+
+        // Opt-in: canary: true
+        const resOn = await fetch(`${baseUrl}/api/scan-url`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ url: `http://127.0.0.1:${mcpPort}/mcp`, canary: true }),
+        });
+        assert.strictEqual(resOn.status, 200);
+        const bodyOn = await resOn.json();
+        assert.strictEqual(bodyOn.canaryObservations.length, 1);
+        assert.strictEqual(bodyOn.canaryObservations[0].status, 'suspicious');
+        assert.ok(
+          bodyOn.findings.some((f: { ruleId: string }) => f.ruleId === 'runtime-canary-suspicious'),
+        );
+      } finally {
+        if (prevAllow === undefined) delete process.env.ALLOW_LOOPBACK_TESTING;
+        else process.env.ALLOW_LOOPBACK_TESTING = prevAllow;
+        await new Promise<void>((resolve) => mcpServer.close(() => resolve()));
+      }
     });
   });
 });
