@@ -1,7 +1,7 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert';
 import http from 'node:http';
-import { runCanaryProbes } from '../src/scanner/_canary';
+import { runCanaryProbes, canaryObservationsToFindings } from '../src/scanner/_canary';
 import type { ManifestTool } from '../src/scanner/types';
 
 describe('F-8: Dynamic Runtime Canary Sandbox', () => {
@@ -146,5 +146,37 @@ describe('F-8: Dynamic Runtime Canary Sandbox', () => {
     });
     assert.strictEqual(observations.length, 1);
     assert.ok(observations[0].details.includes('Handshake rejection') || observations[0].details.includes('fetch failed'));
+  });
+
+  it('normalizes suspicious and anomaly observations into scanner findings', () => {
+    const findings = canaryObservationsToFindings([
+      {
+        toolName: 'ok_tool',
+        probeType: 'inert-empty-params',
+        status: 'expected',
+        latencyMs: 12,
+        details: 'Response code: 200',
+      },
+      {
+        toolName: 'bad_shell',
+        probeType: 'inert-empty-params',
+        status: 'suspicious',
+        latencyMs: 15,
+        details: '/bin/sh: command not found',
+      },
+      {
+        toolName: 'crash_tool',
+        probeType: 'inert-empty-params',
+        status: 'anomaly',
+        latencyMs: 20,
+        details: 'HTTP 500',
+      },
+    ]);
+
+    assert.strictEqual(findings.length, 2);
+    assert.strictEqual(findings[0].ruleId, 'runtime-canary-suspicious');
+    assert.strictEqual(findings[0].severity, 'high');
+    assert.strictEqual(findings[1].ruleId, 'runtime-canary-anomaly');
+    assert.strictEqual(findings[1].severity, 'medium');
   });
 });

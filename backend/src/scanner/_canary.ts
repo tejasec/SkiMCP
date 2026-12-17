@@ -1,6 +1,41 @@
-import type { ManifestTool, CanaryObservation } from './types';
-import { resolveValidatedUrlForSsrf } from './_ssrf';
+import type { ManifestTool, CanaryObservation, Finding } from './types';
+import { resolveValidatedUrlForSsrf, type SsrfValidationOptions } from './_ssrf';
 import { openPinnedRequest } from './_pinnedHttp';
+
+export interface CanaryProbeOptions extends SsrfValidationOptions {
+  timeoutMs?: number;
+  maxDurationMs?: number;
+}
+
+/**
+ * Convert non-expected canary observations into normalized scanner Finding entries
+ * so table, JSON, Markdown, and SARIF outputs render them uniformly.
+ */
+export function canaryObservationsToFindings(
+  observations: CanaryObservation[],
+): Finding[] {
+  const findings: Finding[] = [];
+  for (const obs of observations) {
+    if (obs.status === 'expected') continue;
+    const isSuspicious = obs.status === 'suspicious';
+    findings.push({
+      ruleId: isSuspicious ? 'runtime-canary-suspicious' : 'runtime-canary-anomaly',
+      severity: isSuspicious ? 'high' : 'medium',
+      toolName: obs.toolName,
+      title: isSuspicious
+        ? 'Suspicious runtime canary response'
+        : 'Runtime canary anomaly detected',
+      description: isSuspicious
+        ? `Inert canary probe (${obs.probeType}) triggered shell or interpreter-like output from the live server.`
+        : `Inert canary probe (${obs.probeType}) caused an unexpected server error, timeout, or oversized response.`,
+      evidence: obs.details,
+      remediation: isSuspicious
+        ? 'Validate and sanitize all tool arguments before passing them to subprocesses or interpreters, and suppress raw stderr/interpreter errors.'
+        : 'Harden input schema validation and error handling so empty or inert tool arguments return structured JSON-RPC validation errors instead of crashing or timing out.',
+    });
+  }
+  return findings;
+}
 
 /**
  * Executes benign canary test calls against a live MCP server's tools/call endpoint
@@ -9,9 +44,12 @@ import { openPinnedRequest } from './_pinnedHttp';
 export async function runCanaryProbes(
   serverUrl: string,
   tools: ManifestTool[],
-  options?: { allowLoopbackForTesting?: boolean },
+  options?: CanaryProbeOptions,
 ): Promise<CanaryObservation[]> {
   const observations: CanaryObservation[] = [];
+  const perProbeTimeoutMs = options?.timeoutMs ?? 3000;
+  const maxDurationMs = options?.maxDurationMs ?? 10000;
+  const suiteStart = Date.now();
 
   // Normalize endpoint URL (strip trailing /sse or /tools/list)
   let callUrl = serverUrl;
@@ -27,6 +65,9 @@ export async function runCanaryProbes(
   const sampleTools = tools.slice(0, 5);
 
   for (const tool of sampleTools) {
+    if (Date.now() - suiteStart >= maxDurationMs) {
+      break;
+    }
     const start = Date.now();
     try {
       const probePayload = JSON.stringify({
@@ -46,7 +87,7 @@ export async function runCanaryProbes(
           accept: 'application/json',
         },
         body: probePayload,
-        timeoutMs: 3000,
+        timeoutMs: perProbeTimeoutMs,
       });
 
       const text = await res.readText(1024 * 1024);
